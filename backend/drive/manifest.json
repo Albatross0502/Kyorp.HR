@@ -1,0 +1,4349 @@
+{
+  "generatedAt": "2026-12-19T07:00:07.735Z",
+  "summary": {
+    "mappedImagesCount": 178,
+    "unmappedImagesCount": 158,
+    "videosCount": 1,
+    "duplicateFilesCount": 3,
+    "skippedNonMediaCount": 1,
+    "totalUniqueMediaFiles": 337,
+    "totalUniqueSizeMB": 111.28
+  },
+  "mappedImages": [
+    {
+      "relPath": "image/ACNE REPAIR SERUM.jpeg",
+      "fileName": "ACNE REPAIR SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355359,
+      "sha256": "b05e50380bb23657d9f208ab2671e338b4d1cbf4496e4c43f1708c0c1519d7b1",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/014/images",
+      "mappings": [
+        {
+          "sku": "014",
+          "productId": "kyorp-sku-014",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/AHA RENEWAL BODY WASH.jpeg",
+      "fileName": "AHA RENEWAL BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 322537,
+      "sha256": "716e97a73383b8139a6679a7babddf4dfc1c0fc9e0b291555256d2d4c1608203",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/082/images",
+      "mappings": [
+        {
+          "sku": "082",
+          "productId": "kyorp-sku-082",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ANCIENT REPAIR NIGHT CREAM.jpeg",
+      "fileName": "ANCIENT REPAIR NIGHT CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336912,
+      "sha256": "9b550e8170f9104a7aa806aead569a62f6a8a7d25f6056db6a2c3c6c0f84cd4d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/020/images",
+      "mappings": [
+        {
+          "sku": "020",
+          "productId": "kyorp-sku-020",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ANTI-ACNE FACE WASH.jpeg",
+      "fileName": "ANTI-ACNE FACE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 389262,
+      "sha256": "e65cc7dd4ed6a1742cbb91d36c192bcaa160e771b38b2ee1e46b0174274d0b51",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/046/images",
+      "mappings": [
+        {
+          "sku": "046",
+          "productId": "kyorp-sku-046",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ANTI-AGE LIFT CREAM.jpeg",
+      "fileName": "ANTI-AGE LIFT CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350408,
+      "sha256": "21272988bb31d2f301ab43f7966a2d50614b308bf04ed31052d6f759d27cc3e4",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/025/images",
+      "mappings": [
+        {
+          "sku": "025",
+          "productId": "kyorp-sku-025",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ANTI-HAIRFALL SHAMPOO.jpeg",
+      "fileName": "ANTI-HAIRFALL SHAMPOO.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 349298,
+      "sha256": "cc9b9d05bad3b7bb3714d36e8058c106c18cfbf93d1409a2571491fc265d8d48",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/104/images",
+      "mappings": [
+        {
+          "sku": "104",
+          "productId": "kyorp-sku-104",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY BARRIER BALM.jpeg",
+      "fileName": "BABY BARRIER BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 307250,
+      "sha256": "276c904b07fde16be8eedf973639a97234b809a2510bdfe6364ddf8e0070f245",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/191/images",
+      "mappings": [
+        {
+          "sku": "191",
+          "productId": "kyorp-sku-191",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY CLEANSING BAR.jpeg",
+      "fileName": "BABY CLEANSING BAR.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 226019,
+      "sha256": "c66c90580f4bc643becaaba8d1cfe57e312366e569d7b295cd81674557bac6c6",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/184/images",
+      "mappings": [
+        {
+          "sku": "184",
+          "productId": "kyorp-sku-184",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY CLEANSING BAR_1.jpeg",
+      "fileName": "BABY CLEANSING BAR_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 211652,
+      "sha256": "c577b0a4f84abd552e021477fbd05da24312857312d0f73f09c994460971b692",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/184/images",
+      "mappings": [
+        {
+          "sku": "184",
+          "productId": "kyorp-sku-184",
+          "divisionId": "baby",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY DIAPER RASH CREAM.jpeg",
+      "fileName": "BABY DIAPER RASH CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319409,
+      "sha256": "bcb8b558420edfe3d47797ad79a0d6d8cc7fac9aa0f55fcb39e415bd8dad0874",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/190/images",
+      "mappings": [
+        {
+          "sku": "190",
+          "productId": "kyorp-sku-190",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY FACE CREAM.jpeg",
+      "fileName": "BABY FACE CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319524,
+      "sha256": "2f5da9903131d62becb7f25753e2dc1016de130309614498c590488680df3a88",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/189/images",
+      "mappings": [
+        {
+          "sku": "189",
+          "productId": "kyorp-sku-189",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY HAIR OIL.jpeg",
+      "fileName": "BABY HAIR OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 322581,
+      "sha256": "14aaa16ba99b5e191b16123882196e56e4d41eeb43147fa036860c1cfa842c88",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/197/images",
+      "mappings": [
+        {
+          "sku": "197",
+          "productId": "kyorp-sku-197",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY MOISTURISING CREAM.jpeg",
+      "fileName": "BABY MOISTURISING CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 298580,
+      "sha256": "06f0ad75063554525255817154ac3c3f9a0ee812757423668834927bcd79daf4",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/187/images",
+      "mappings": [
+        {
+          "sku": "187",
+          "productId": "kyorp-sku-187",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BABY SCALP CARE OIL.jpeg",
+      "fileName": "BABY SCALP CARE OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319745,
+      "sha256": "a4af47f53a7af01a69f086e66a97de671d1cd9aa1fe91d938d6b79a996639048",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/201/images",
+      "mappings": [
+        {
+          "sku": "201",
+          "productId": "kyorp-sku-201",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BARRIER REPAIR BODY LOTION.jpeg",
+      "fileName": "BARRIER REPAIR BODY LOTION.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 325535,
+      "sha256": "468d8cda71e53c3bc5da4f6c7d9b8575e578a2d89f592f4f2d0349c5f890e897",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/087/images",
+      "mappings": [
+        {
+          "sku": "087",
+          "productId": "kyorp-sku-087",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BARRIER RESET SERUM.jpeg",
+      "fileName": "BARRIER RESET SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 382395,
+      "sha256": "82fe2059f75222e274278b4efa107471e03b90f4021e6c236f9c02d4504b655e",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/018/images",
+      "mappings": [
+        {
+          "sku": "018",
+          "productId": "kyorp-sku-018",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BARRIER STRENGTH OIL.jpeg",
+      "fileName": "BARRIER STRENGTH OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368782,
+      "sha256": "cf4edab5eb0095211326c417270aeb689bfa75d294b0972cb2c81afdcf834733",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/073/images",
+      "mappings": [
+        {
+          "sku": "073",
+          "productId": "kyorp-sku-073",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BLUE LIGHT DEFENSE SERUM.jpeg",
+      "fileName": "BLUE LIGHT DEFENSE SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355909,
+      "sha256": "221cbe30e5ec1fe562a1a75e84fd7660fffd10308eee840c63fedeca410242ac",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/013/images",
+      "mappings": [
+        {
+          "sku": "013",
+          "productId": "kyorp-sku-013",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BRIGHTENING DAY CREAM.jpeg",
+      "fileName": "BRIGHTENING DAY CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 347458,
+      "sha256": "65665e15da28b9817ef61463fa839b32781ac07b9457ee866d3de9bd6e06c7fd",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/023/images",
+      "mappings": [
+        {
+          "sku": "023",
+          "productId": "kyorp-sku-023",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BRIGHTENING FOAM CLEANSER.jpeg",
+      "fileName": "BRIGHTENING FOAM CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368417,
+      "sha256": "3a76c2f074d6e6f566a7f6a86982de7260dfdcf0715287fe7ca8419dd5f38b76",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/040/images",
+      "mappings": [
+        {
+          "sku": "040",
+          "productId": "kyorp-sku-040",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BRIGHTENING FOAM CLEANSER_1.jpeg",
+      "fileName": "BRIGHTENING FOAM CLEANSER_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 247859,
+      "sha256": "f1d66e1e98365c8ea2394946b04f03e8cfdd2814e054056513ea8d8590da73c7",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/040/images",
+      "mappings": [
+        {
+          "sku": "040",
+          "productId": "kyorp-sku-040",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/BRIGHTENING OIL.jpeg",
+      "fileName": "BRIGHTENING OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360603,
+      "sha256": "e96d763904038e81cf11db4565fc1d3173b973a4e585966f4e7d861892748c9c",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/074/images",
+      "mappings": [
+        {
+          "sku": "074",
+          "productId": "kyorp-sku-074",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/BROW GEL.jpeg",
+      "fileName": "BROW GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 390844,
+      "sha256": "02dbeb78a7a2a8cc6ab2cfe94cd23ea7239aa9e8970fb553a2ce0d23f567943e",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/151/images",
+      "mappings": [
+        {
+          "sku": "151",
+          "productId": "kyorp-sku-151",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/CLINICAL SKIN REPAIR BALM.jpeg",
+      "fileName": "CLINICAL SKIN REPAIR BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 288351,
+      "sha256": "df4fd4ce62d5826deb9a60ed6da94d4a36c88589e8b0c5955b4cca762f9cd961",
+      "targetFolder": "KYORP_MEDIA/divisions/clinical-dermatology/273/images",
+      "mappings": [
+        {
+          "sku": "273",
+          "productId": "kyorp-sku-273",
+          "divisionId": "clinical-dermatology",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/COLLAGEN BOOST SERUM.jpeg",
+      "fileName": "COLLAGEN BOOST SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 352417,
+      "sha256": "2709de06fb5812383ddd58352583393cafd5b438397dca22eea6927f054d6579",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/009/images",
+      "mappings": [
+        {
+          "sku": "009",
+          "productId": "kyorp-sku-009",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DAILY GLOW CLEANSER.jpeg",
+      "fileName": "DAILY GLOW CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 389713,
+      "sha256": "879c89f93ed63dc78363698250478947d954dc666957f4a274ee7605010b6b44",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/047/images",
+      "mappings": [
+        {
+          "sku": "047",
+          "productId": "kyorp-sku-047",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DEEP DETOX FACE WASH.jpeg",
+      "fileName": "DEEP DETOX FACE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 387063,
+      "sha256": "58b683d4b7bddd4c1949cc5094cec335e8d41597226fa1aed4c8429819d09dcc",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/037/images",
+      "mappings": [
+        {
+          "sku": "037",
+          "productId": "kyorp-sku-037",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DENTURE CLEANSING TABLETS.jpeg",
+      "fileName": "DENTURE CLEANSING TABLETS.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 361710,
+      "sha256": "e91bbee8d66dcaf5678f8d6ae44df343991c7dad44c99af21c7b830d11f87e2e",
+      "targetFolder": "KYORP_MEDIA/divisions/oral-science/179/images",
+      "mappings": [
+        {
+          "sku": "179",
+          "productId": "kyorp-sku-179",
+          "divisionId": "oral-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK BARRIER CREAM.jpeg",
+      "fileName": "DERMALOCK BARRIER CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 359327,
+      "sha256": "ab1b571e3fb67d66975fd8052f8962191a69828f2710a501ea57cb97cc0dac00",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/019/images",
+      "mappings": [
+        {
+          "sku": "019",
+          "productId": "kyorp-sku-019",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 400628,
+      "sha256": "922fc1315350977b609b8981a2ce2e1145f4f2319e7847d3a7b0fa31508090fa",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_1.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 390629,
+      "sha256": "2cc3a70bafcc2167023b86e7a2b44d9c9f719f1ed0daba5991e683584829dba5",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_10.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_10.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 392660,
+      "sha256": "67397d459ae09a475df68036a82b342db4e291e099ebd1fed7dfdba53feee533",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_11.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_11.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 412067,
+      "sha256": "fa6b04134519afd6fbec9c4f923c4e16b017cd2cc4b1f9999d7361f49b28ed48",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 11
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_12.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_12.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329573,
+      "sha256": "3930bce768826ba27f4f015295cace25a2e514ca9a0fafe717a75d2c0e6fb2f1",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_13.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_13.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 393244,
+      "sha256": "2e7a1783f3cb86c4189d2f8ba329f9e95756906f6b5d6a4b3c12764f586634f0",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 13
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_14.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_14.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 402626,
+      "sha256": "e2f357b1f2177c9a98aec6ef0e12bab2744298f3d26224522cf56a27154563fd",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 14
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_15.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_15.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 428929,
+      "sha256": "f2ed80a49749ca4fb26a7e993d3fbc94c74a814e34c1bfd628dd7a5bb47bef53",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 15
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_2.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 403712,
+      "sha256": "5d026febb4e30658cc613479f64618292d7e3bf270a10197d17c3550a67fcf75",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_3.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_3.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329317,
+      "sha256": "7609ed7be697a7f2e2c1bb33ca8721a17df8d83397263c343506f38bd2b8abbb",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_4.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_4.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 357477,
+      "sha256": "8df6f3ff7384035ed67dbb0dbc8021dde4d35e3100884d4a4f5ad3184b2f179d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_5.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_5.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 410344,
+      "sha256": "c2eb7473dc5df226f0c6d1c96a90c3de846cda525dd2d4d127953efbfdda51bf",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_6.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_6.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 402632,
+      "sha256": "7facf4c30c9111681b4da0301b92f7e19eb7e190556665e93fbbee76cf2f016d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_7.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_7.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 371006,
+      "sha256": "6182ec47be7b0ad438ffd2ce094fb7a6803f3294a47cb2f11d19fc8684dd0fea",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_8.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_8.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 359758,
+      "sha256": "e80ea7edae327b1cf37de6918c357c1ddd204531773071f965ef0ddf7f0fc351",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "relPath": "image/DERMALOCK™ BARRIER REPAIR CREAM_9.jpeg",
+      "fileName": "DERMALOCK™ BARRIER REPAIR CREAM_9.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 333777,
+      "sha256": "64fad376198f50e823f5ae199d59141f03247cd647032f105b915f00a311b678",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/076/images",
+      "mappings": [
+        {
+          "sku": "076",
+          "productId": "kyorp-sku-076",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "relPath": "image/EXFOLIATING BODY WASH.jpeg",
+      "fileName": "EXFOLIATING BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 335704,
+      "sha256": "637af1bcfcbb5d403ebc125cc52fdc2afd0d20440830af81742d8db7c317e6f8",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/081/images",
+      "mappings": [
+        {
+          "sku": "081",
+          "productId": "kyorp-sku-081",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/EXFOLIATING CLEANSER.jpeg",
+      "fileName": "EXFOLIATING CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 394583,
+      "sha256": "70942680bd2709c0bcc7fc87cc74b870b684aa062dd60a01888045fb8d22a293",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/044/images",
+      "mappings": [
+        {
+          "sku": "044",
+          "productId": "kyorp-sku-044",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/EXTERNAL BARRIER CREAM.jpeg",
+      "fileName": "EXTERNAL BARRIER CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355405,
+      "sha256": "d9ce4bfe8fb185ca901060d78d99a91a8a0c07f8776b2a9eb7f670b2da93b5e8",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/243/images",
+      "mappings": [
+        {
+          "sku": "243",
+          "productId": "kyorp-sku-243",
+          "divisionId": "intimate",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/FEMININE GENTLE INTIMATE WASH.jpeg",
+      "fileName": "FEMININE GENTLE INTIMATE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 334058,
+      "sha256": "00105b2277cf6e3085131aa72fa4791286e7cb8fdf9afbec54d079610b6a8634",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/FEMININE GENTLE INTIMATE WASH_1.jpeg",
+      "fileName": "FEMININE GENTLE INTIMATE WASH_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 288581,
+      "sha256": "0206062463cc416af31f2ca489dddb4d12fedf62598fb41eddc15cbe94f5f2e7",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "relPath": "image/FEMININE GENTLE INTIMATE WASH_2.jpeg",
+      "fileName": "FEMININE GENTLE INTIMATE WASH_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 299724,
+      "sha256": "c7cdbbeec31fb672286942cff8d13bc6c4eb7882e5134ccaf160853b3c1c9647",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "relPath": "image/FEMININE GENTLE INTIMATE WASH_3.jpeg",
+      "fileName": "FEMININE GENTLE INTIMATE WASH_3.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329593,
+      "sha256": "8cb8629928188c6b1fb1e49345106c0550842712bb27cd86ab83c9bd97e92500",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "relPath": "image/FIRMING SCULPT CREAM.jpeg",
+      "fileName": "FIRMING SCULPT CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 353596,
+      "sha256": "87a660875297d8079b1163cf91e91a999b9fca30131133d202fe91c9883e0dd2",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/027/images",
+      "mappings": [
+        {
+          "sku": "027",
+          "productId": "kyorp-sku-027",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/GENTLE SENSITIVE SKIN BODY WASH.jpeg",
+      "fileName": "GENTLE SENSITIVE SKIN BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356415,
+      "sha256": "3e35dc392be0b9bc80b9aa925410d3382f7c0054bd77eafbaa32b7d562e3dc74",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/079/images",
+      "mappings": [
+        {
+          "sku": "079",
+          "productId": "kyorp-sku-079",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/GENTLE SENSITIVE SKIN BODY WASH_1.jpeg",
+      "fileName": "GENTLE SENSITIVE SKIN BODY WASH_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 266295,
+      "sha256": "21c0b8b53123970033625d6b4a5ef58d33fac02a890528bdb05553e5c511210f",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/079/images",
+      "mappings": [
+        {
+          "sku": "079",
+          "productId": "kyorp-sku-079",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/GENTLE SENSITIVE SKIN BODY WASH_2.jpeg",
+      "fileName": "GENTLE SENSITIVE SKIN BODY WASH_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 307679,
+      "sha256": "a36c4365ac56aa0c02d11cb2e8a04251f1f0add7e7a23f2fa250cfdd96ee7d2a",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/079/images",
+      "mappings": [
+        {
+          "sku": "079",
+          "productId": "kyorp-sku-079",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/GENTLE SENSITIVE SKIN BODY WASH_3.jpeg",
+      "fileName": "GENTLE SENSITIVE SKIN BODY WASH_3.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 306168,
+      "sha256": "5eb0db521fa5db61feb5abc5497ec97b0f15365561374ea960bd1c3dd71ee57c",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/079/images",
+      "mappings": [
+        {
+          "sku": "079",
+          "productId": "kyorp-sku-079",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "relPath": "image/GLASS SKIN SERUM.jpeg",
+      "fileName": "GLASS SKIN SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 393971,
+      "sha256": "aeec8993eda67e01523d7bf02d555a1b3c8f54693714b7af01756e50b92129b4",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/017/images",
+      "mappings": [
+        {
+          "sku": "017",
+          "productId": "kyorp-sku-017",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/GLOW BOOSTER OIL.jpeg",
+      "fileName": "GLOW BOOSTER OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 367211,
+      "sha256": "cad82de683f7bf622ba81aa278948786b61bcaecbdf0b803c4cbf6cf7057df9c",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/070/images",
+      "mappings": [
+        {
+          "sku": "070",
+          "productId": "kyorp-sku-070",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HAIR & SCALP OIL.jpeg",
+      "fileName": "HAIR & SCALP OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345681,
+      "sha256": "5178126811a43dc5e73143eeb5abc49b091a23f9e3eab7a043a3002230ec9dbc",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/112/images",
+      "mappings": [
+        {
+          "sku": "112",
+          "productId": "kyorp-sku-112",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HAIR GROWTH  SCALP GROWTH SERUM.jpeg",
+      "fileName": "HAIR GROWTH  SCALP GROWTH SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355718,
+      "sha256": "334ba7ffa64a058cefba69f417972ec0d003fedea748b7b2d3758e588528b508",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/107/images",
+      "mappings": [
+        {
+          "sku": "107",
+          "productId": "kyorp-sku-107",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HAIR NOURISHING  REPAIR CREAM.jpeg",
+      "fileName": "HAIR NOURISHING  REPAIR CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329930,
+      "sha256": "c52628f5e6d87d708203ed0d13437e4aba85632ae317e6ab9b9e10d18bb0265c",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/108/images",
+      "mappings": [
+        {
+          "sku": "108",
+          "productId": "kyorp-sku-108",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HAIR NOURISHING  REPAIR CREAM_1.jpeg",
+      "fileName": "HAIR NOURISHING  REPAIR CREAM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338996,
+      "sha256": "38a3ed97d7621a89b8f3a68763e3f5406864354d1d19f024472e2bc09bd87859",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/108/images",
+      "mappings": [
+        {
+          "sku": "108",
+          "productId": "kyorp-sku-108",
+          "divisionId": "hair-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/HERBAL SKIN OIL.jpeg",
+      "fileName": "HERBAL SKIN OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 349198,
+      "sha256": "01e7b52929960fe574c4413045432d2bd75b288efc0bea7ac441031bc228b793",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/071/images",
+      "mappings": [
+        {
+          "sku": "071",
+          "productId": "kyorp-sku-071",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYDRAROOT DEEP MOIST SERUM.jpeg",
+      "fileName": "HYDRAROOT DEEP MOIST SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 312488,
+      "sha256": "4ddab40b6135ed09aaf6da1e140c8f64ea925e9ebb673aa25d3f437768bb3992",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/005/images",
+      "mappings": [
+        {
+          "sku": "005",
+          "productId": "kyorp-sku-005",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYDRASILK MOISTURISING BODY WASH.jpeg",
+      "fileName": "HYDRASILK MOISTURISING BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 371310,
+      "sha256": "c7043b267e64320a0a6f1305b8161e362f9efe74c9fcca8e2ac2d4ef326cf77a",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/078/images",
+      "mappings": [
+        {
+          "sku": "078",
+          "productId": "kyorp-sku-078",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYDRASILK MOISTURISING BODY WASH_1.jpeg",
+      "fileName": "HYDRASILK MOISTURISING BODY WASH_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 312454,
+      "sha256": "01bff94ba795e75ea3c39ed07c80d01a4b9abacd25f11e3be53561e84eb9b3fb",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/078/images",
+      "mappings": [
+        {
+          "sku": "078",
+          "productId": "kyorp-sku-078",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYDRATING CLEAN GEL.jpeg",
+      "fileName": "HYDRATING CLEAN GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 388521,
+      "sha256": "9d9727437c4fbac3e33c40fec47d513ad279130adec2424eed6304319f15464f",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/039/images",
+      "mappings": [
+        {
+          "sku": "039",
+          "productId": "kyorp-sku-039",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYDRATING CLEAN GEL_1.jpeg",
+      "fileName": "HYDRATING CLEAN GEL_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 205482,
+      "sha256": "128ef3a69311cdb770940b7a7c50ebda52c9d55bc805cb625b2b8217abfe4a7e",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/039/images",
+      "mappings": [
+        {
+          "sku": "039",
+          "productId": "kyorp-sku-039",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYPERPIGMENTATION CORRECTING CREAM.jpeg",
+      "fileName": "HYPERPIGMENTATION CORRECTING CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 323388,
+      "sha256": "624760872f175be521841bb6a912772049cd1078c143e4bae9604856c2c5cc31",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/007/images",
+      "mappings": [
+        {
+          "sku": "007",
+          "productId": "kyorp-sku-007",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/HYPERPIGMENTATION CORRECTING CREAM_1.jpeg",
+      "fileName": "HYPERPIGMENTATION CORRECTING CREAM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 352768,
+      "sha256": "c40173e145b24432daadb1a336c8f9a4b0d234e24d6867482b6d539d087e2c33",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/007/images",
+      "mappings": [
+        {
+          "sku": "007",
+          "productId": "kyorp-sku-007",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/INTIMATE COMFORT BALM.jpeg",
+      "fileName": "INTIMATE COMFORT BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355640,
+      "sha256": "1d3f41a4edae87dac9b6942be1243c5b3b857b7e4760548773d0790cf0231f6f",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/251/images",
+      "mappings": [
+        {
+          "sku": "251",
+          "productId": "kyorp-sku-251",
+          "divisionId": "intimate",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KASTURI GLOW ACTIVATOR.jpeg",
+      "fileName": "KASTURI GLOW ACTIVATOR.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 330176,
+      "sha256": "1411c1a77310507de94221153bf77d92f0b55d75bf4c2fb07a7c1dbf4cff5580",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/006/images",
+      "mappings": [
+        {
+          "sku": "006",
+          "productId": "kyorp-sku-006",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KERATOSIS PILARIS BODY LOTION.jpeg",
+      "fileName": "KERATOSIS PILARIS BODY LOTION.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 312188,
+      "sha256": "ab47bdca9895a8c95e5d61ddb0b2bff227578b9d57446a169174aa72c2579af3",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/087/images",
+      "mappings": [
+        {
+          "sku": "087",
+          "productId": "kyorp-sku-087",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP A ATURE LONG WEAR H OND SINGLE EYESHADOW STAYS VIBRANT ALL DAY CARE SAFFRON A SKIN LOVING FORMULA HIGH PIGMENT SILKY TEXTURE WITH SAFFRON VITAMIN E LONG WEAR CREASE RESISTANT JOJOBA OIL.jpeg",
+      "fileName": "KYORP A ATURE LONG WEAR H OND SINGLE EYESHADOW STAYS VIBRANT ALL DAY CARE SAFFRON A SKIN LOVING FORMULA HIGH PIGMENT SILKY TEXTURE WITH SAFFRON VITAMIN E LONG WEAR CREASE RESISTANT JOJOBA OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 375888,
+      "sha256": "8ddf195180b8f9d048cdabe7e5169a3ac5920d29364b75605dbc718a6ac78605",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/144/images",
+      "mappings": [
+        {
+          "sku": "144",
+          "productId": "kyorp-sku-144",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP A I PH BALANCED NURTURE FOR A BRIGHTER TOMORROW MAINTAINS NATURAL WE INTIMATE PH V HBALANCED GENTLE SOOTHING WITH ALOE VERA KYORP INTIMATE WASH.jpeg",
+      "fileName": "KYORP A I PH BALANCED NURTURE FOR A BRIGHTER TOMORROW MAINTAINS NATURAL WE INTIMATE PH V HBALANCED GENTLE SOOTHING WITH ALOE VERA KYORP INTIMATE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 349311,
+      "sha256": "8e30176821ea846a272f68462fe69b6e6b04aadd9ea16f4fdbaf9960c446e19c",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP ADVANCED BOTANICAL ACTIVES FOR PLUMP DEWY AND HEALTHYLOOKING SKIN HYDRATION DEEP HYDRATION HYALURONIC ACID AND ALOE VERA MASK.jpeg",
+      "fileName": "KYORP ADVANCED BOTANICAL ACTIVES FOR PLUMP DEWY AND HEALTHYLOOKING SKIN HYDRATION DEEP HYDRATION HYALURONIC ACID AND ALOE VERA MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 383237,
+      "sha256": "a897d51976828a2c6bb677bfdf88b0286c82bc12831d0ccebfa1a14f3e663e4b",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/059/images",
+      "mappings": [
+        {
+          "sku": "059",
+          "productId": "kyorp-sku-059",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP ADVANCED HAIRCARE RE LEAVEIN CN WS HAIR TREATMENT PROTECT NORNISH SMOOTHEN I KYORP ADUANCED HARARE Y QP LEAVEIN IH VI CONTROLS NOURISHES PROTECTS R FRIZZ CONDITIONS FROM DAMAGE HAIR TREATMENT SAFFRON EXTRACT ARGAN OIL.jpeg",
+      "fileName": "KYORP ADVANCED HAIRCARE RE LEAVEIN CN WS HAIR TREATMENT PROTECT NORNISH SMOOTHEN I KYORP ADUANCED HARARE Y QP LEAVEIN IH VI CONTROLS NOURISHES PROTECTS R FRIZZ CONDITIONS FROM DAMAGE HAIR TREATMENT SAFFRON EXTRACT ARGAN OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336732,
+      "sha256": "944160df729ab8f31c1bd3f081e2868953b14a242b3be72055adf6a9c207dd8f",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/114/images",
+      "mappings": [
+        {
+          "sku": "114",
+          "productId": "kyorp-sku-114",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP ADVANCED HAIRCARE TY NATURE ANTIDANDRUFF A AMPOO KYORP ADVANCED HAIRCARE CLEANSE CONTROL SOOTHE ANTIDANDRUFF ARE LY SHAMPOO.jpeg",
+      "fileName": "KYORP ADVANCED HAIRCARE TY NATURE ANTIDANDRUFF A AMPOO KYORP ADVANCED HAIRCARE CLEANSE CONTROL SOOTHE ANTIDANDRUFF ARE LY SHAMPOO.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356395,
+      "sha256": "883c99d5b4a608f5a395c7dbac2df9ebf00103174bb71d108ac6e3500f9eac58",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/106/images",
+      "mappings": [
+        {
+          "sku": "106",
+          "productId": "kyorp-sku-106",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP BLENDS EFFORTLESSLY ED WITHOUT STICKINESS RE LONG WEAR H D HIGHLIGHTER STICK STAYS FRESH AND LUMINOUS A ALL DAY NATURAL GLOW CREAM.jpeg",
+      "fileName": "KYORP BLENDS EFFORTLESSLY ED WITHOUT STICKINESS RE LONG WEAR H D HIGHLIGHTER STICK STAYS FRESH AND LUMINOUS A ALL DAY NATURAL GLOW CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 346851,
+      "sha256": "fd959cc903fcbc1099ebff08afd09cb0239dd1a8c9487aee362e781aa6d0a24a",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/137/images",
+      "mappings": [
+        {
+          "sku": "137",
+          "productId": "kyorp-sku-137",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP BLENDS EFFORTLESSLY GORED WITHOUT PATCHINESS RE I LONG WEAR H POWDER BLUSH STAYS FRESH AND VIBRANT NCARE ALL DAY NATURAL FLUSH SILKY SMOOTH LONG WEAR COLOUR SKINCARE INFUSED LY WITH SAFFRON VITAMIN E JOJOBA OIL.jpeg",
+      "fileName": "KYORP BLENDS EFFORTLESSLY GORED WITHOUT PATCHINESS RE I LONG WEAR H POWDER BLUSH STAYS FRESH AND VIBRANT NCARE ALL DAY NATURAL FLUSH SILKY SMOOTH LONG WEAR COLOUR SKINCARE INFUSED LY WITH SAFFRON VITAMIN E JOJOBA OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348171,
+      "sha256": "58d124101e4587d3cf6ce0a42fe5419e203de8899cd07d4a210ae070f79e0bc6",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/133/images",
+      "mappings": [
+        {
+          "sku": "133",
+          "productId": "kyorp-sku-133",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP CY FREE FROM DERMATOLOGICALLY A HARSH CHEMICALS TESTED TEARFREE FORMULA BABY YY N HAIR BODY WASH.jpeg",
+      "fileName": "KYORP CY FREE FROM DERMATOLOGICALLY A HARSH CHEMICALS TESTED TEARFREE FORMULA BABY YY N HAIR BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319797,
+      "sha256": "f4ca4cdbbeda6207c131075d77ae95848dba6422250cd0bfbf9b73102cd9974c",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/182/images",
+      "mappings": [
+        {
+          "sku": "182",
+          "productId": "kyorp-sku-182",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP DEEPLY CLEANSES K KYORP REMOVES DIRT A POLLUTION SWEAT MENS REFINES PORES MENS HELPS PREVENT OIL.jpeg",
+      "fileName": "KYORP DEEPLY CLEANSES K KYORP REMOVES DIRT A POLLUTION SWEAT MENS REFINES PORES MENS HELPS PREVENT OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 278813,
+      "sha256": "a73c3bf19fab23a86bf1098b7778b302a6d18498960fc995cc7d0fe4c4566a8b",
+      "targetFolder": "KYORP_MEDIA/divisions/men/208/images",
+      "mappings": [
+        {
+          "sku": "208",
+          "productId": "kyorp-sku-208",
+          "divisionId": "men",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP FEMININE WELLNESS I PERIOD ER IF KYORP RELIEF HEAT RELIEF FEMININE WELLNESS V I ROLLON E PERIOD FEAT SOOTHES RELAXES EASES PERIOD DISCOMFORT NATURALLY NATURAL HEAT RELIEF BOTANICAL OIL.jpeg",
+      "fileName": "KYORP FEMININE WELLNESS I PERIOD ER IF KYORP RELIEF HEAT RELIEF FEMININE WELLNESS V I ROLLON E PERIOD FEAT SOOTHES RELAXES EASES PERIOD DISCOMFORT NATURALLY NATURAL HEAT RELIEF BOTANICAL OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 304738,
+      "sha256": "b9de45d949258eec448bea6cdfa81d9875c6c71ae8a349fa8880ebb4c1747081",
+      "targetFolder": "KYORP_MEDIA/divisions/femme/221/images",
+      "mappings": [
+        {
+          "sku": "221",
+          "productId": "kyorp-sku-221",
+          "divisionId": "femme",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP FI I TURE LONG WEAR H OND KAJAL STAYS FLAWLESS ALL DAY RE INTENSE BLACK SMUDGEPROOF ENRICHED WITH LONG WEAR ENRICHED WITH NATURAL OIL.jpeg",
+      "fileName": "KYORP FI I TURE LONG WEAR H OND KAJAL STAYS FLAWLESS ALL DAY RE INTENSE BLACK SMUDGEPROOF ENRICHED WITH LONG WEAR ENRICHED WITH NATURAL OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 327139,
+      "sha256": "14070c48af1e5ffa85649693f634eb8af93ed70456c59185de7a52d41a299caa",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/147/images",
+      "mappings": [
+        {
+          "sku": "147",
+          "productId": "kyorp-sku-147",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP GLIDES SMOOTHLY FOR A SEAMLESS FINISH URE LONG WEAR H OND CONTOUR STICK RC STAYS PUT ALL DAY WITHOUT PATCHINESS NATURAL SCULPT CREAM.jpeg",
+      "fileName": "KYORP GLIDES SMOOTHLY FOR A SEAMLESS FINISH URE LONG WEAR H OND CONTOUR STICK RC STAYS PUT ALL DAY WITHOUT PATCHINESS NATURAL SCULPT CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338801,
+      "sha256": "5a31b7f1aa585bca046e160484b715093e267836e37e5cc9106ba427719b345d",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/140/images",
+      "mappings": [
+        {
+          "sku": "140",
+          "productId": "kyorp-sku-140",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP HELPS FIGHT PLAQUE AND I OA MAINTAINS ORAL HYGIENE SCLENCE WHITENIN W FN J IG INSPLRED MOUTHWASH.jpeg",
+      "fileName": "KYORP HELPS FIGHT PLAQUE AND I OA MAINTAINS ORAL HYGIENE SCLENCE WHITENIN W FN J IG INSPLRED MOUTHWASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 401431,
+      "sha256": "84d7823d4962dd023ab8f3104f30d38eeccacc93ade95548444d5bbbd4c5bb07",
+      "targetFolder": "KYORP_MEDIA/divisions/oral-science/170/images",
+      "mappings": [
+        {
+          "sku": "170",
+          "productId": "kyorp-sku-170",
+          "divisionId": "oral-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP HELPS REDUCE GUM PROBLEMS NO A SCIENCE JES SS AND SUPPORTS STRONGER GUMS ALCOHOLFREE INSPIRED VY SS BY NA URE YY MOUTHWASH.jpeg",
+      "fileName": "KYORP HELPS REDUCE GUM PROBLEMS NO A SCIENCE JES SS AND SUPPORTS STRONGER GUMS ALCOHOLFREE INSPIRED VY SS BY NA URE YY MOUTHWASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 381111,
+      "sha256": "d01397b4d4e2495cee27848360aaa98713ea5d637184f96c2c38034f50630cc3",
+      "targetFolder": "KYORP_MEDIA/divisions/oral-science/167/images",
+      "mappings": [
+        {
+          "sku": "167",
+          "productId": "kyorp-sku-167",
+          "divisionId": "oral-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP HYDRATION F Y ABVANCEO SKINCANE KYORP ZE YE OVERNIGHT STRENGTHENS DEEP SOOTHES CALMS REPAIR SKIN BARRIER NOURSHMENT GLOW OVERNIGHT REPAIR MASK.jpeg",
+      "fileName": "KYORP HYDRATION F Y ABVANCEO SKINCANE KYORP ZE YE OVERNIGHT STRENGTHENS DEEP SOOTHES CALMS REPAIR SKIN BARRIER NOURSHMENT GLOW OVERNIGHT REPAIR MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 380700,
+      "sha256": "b7d7ac7650f26cbb58ef4ddbc95e4fe027362aab38c78f7d5ff7f1bc0adca15b",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/060/images",
+      "mappings": [
+        {
+          "sku": "060",
+          "productId": "kyorp-sku-060",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP IF NURTURE FOR A BRIGHTER TOMORROW AE WG GROOMED N BEARD MENS KYORP BUILDS A STRONGER BEARD BALM.jpeg",
+      "fileName": "KYORP IF NURTURE FOR A BRIGHTER TOMORROW AE WG GROOMED N BEARD MENS KYORP BUILDS A STRONGER BEARD BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 299131,
+      "sha256": "37bcd0ea4b554a2da3ce9f8ba735fc4cd88cb806927a837a228e47b9f524a637",
+      "targetFolder": "KYORP_MEDIA/divisions/men/211/images",
+      "mappings": [
+        {
+          "sku": "211",
+          "productId": "kyorp-sku-211",
+          "divisionId": "men",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP IL SI WITH NEEM TULSI AND SS ALOE VERA SCLENCE FRESH BREATH INSPIRED AS IMME O SS AN AY NATURE MOUTHWASH.jpeg",
+      "fileName": "KYORP IL SI WITH NEEM TULSI AND SS ALOE VERA SCLENCE FRESH BREATH INSPIRED AS IMME O SS AN AY NATURE MOUTHWASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 399666,
+      "sha256": "ad8cb63dc42dc094edb277b27bb42b16e6e1746250f8c69d4a5e6feccef306c6",
+      "targetFolder": "KYORP_MEDIA/divisions/oral-science/168/images",
+      "mappings": [
+        {
+          "sku": "168",
+          "productId": "kyorp-sku-168",
+          "divisionId": "oral-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP IN YOUR EYES SCIENCE SAFFRON YOUTH AWAKEN BACKED KYORP BRIGHT SMOOTH EYEC FIRM RADIANT JREAM SAFFRON BRIGHTEN REVIVE RENEW UMNOCAY YOUTH AWAKEN EYE CREAM.jpeg",
+      "fileName": "KYORP IN YOUR EYES SCIENCE SAFFRON YOUTH AWAKEN BACKED KYORP BRIGHT SMOOTH EYEC FIRM RADIANT JREAM SAFFRON BRIGHTEN REVIVE RENEW UMNOCAY YOUTH AWAKEN EYE CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 289683,
+      "sha256": "b6c82854f0329af0e9b0896ae89f2ac840059542736236058b8df0f9bacebbff",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/028/images",
+      "mappings": [
+        {
+          "sku": "028",
+          "productId": "kyorp-sku-028",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP KD RYD PREVENTS AY I IRRITATION MEN CARE KYORP OTHIN MEN CARE WW POSTSHAVE WES POSTSHAVE DEEP HYDRATION INTIMATE LOE PANTHENOL UGHTWEIGHT INTIMATE LLANTOIN NONGREASY SOOTHING GEL.jpeg",
+      "fileName": "KYORP KD RYD PREVENTS AY I IRRITATION MEN CARE KYORP OTHIN MEN CARE WW POSTSHAVE WES POSTSHAVE DEEP HYDRATION INTIMATE LOE PANTHENOL UGHTWEIGHT INTIMATE LLANTOIN NONGREASY SOOTHING GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350646,
+      "sha256": "d533a8bed8f7fa582a7d528621006fd51475044e0cf016d68f5a8ff000c6ef41",
+      "targetFolder": "KYORP_MEDIA/divisions/men/207/images",
+      "mappings": [
+        {
+          "sku": "207",
+          "productId": "kyorp-sku-207",
+          "divisionId": "men",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP KK NURTURE FOR A BRIGHTER TOMORROW AS KYORP GREEN TEA CALMS PROTECTS CONTROLS OIL.jpeg",
+      "fileName": "KYORP KK NURTURE FOR A BRIGHTER TOMORROW AS KYORP GREEN TEA CALMS PROTECTS CONTROLS OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 295731,
+      "sha256": "e03e2d3f647d468b681ee93fb9b19c5ef33bf0e1d6522ae964fa1edade75a0ef",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/038/images",
+      "mappings": [
+        {
+          "sku": "038",
+          "productId": "kyorp-sku-038",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP LONG WEAR H TURE OND STAYS PUT ALL DAY ARE LIP LINER PRECISE DEFINE SMOOTH GLIDE NONDRYING FORMULA LONG WEAR NONDRYING AL KEEPS LIPS COMFORTABLE AND SMOOTH H NOURISHING INGREDIENTS NAW WITH SAFFRON JOJOBA OIL.jpeg",
+      "fileName": "KYORP LONG WEAR H TURE OND STAYS PUT ALL DAY ARE LIP LINER PRECISE DEFINE SMOOTH GLIDE NONDRYING FORMULA LONG WEAR NONDRYING AL KEEPS LIPS COMFORTABLE AND SMOOTH H NOURISHING INGREDIENTS NAW WITH SAFFRON JOJOBA OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 327577,
+      "sha256": "da132afb851cc62d6ce1a7166d760399cd4bee9c390de0cd20140c0bced93ea4",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/152/images",
+      "mappings": [
+        {
+          "sku": "152",
+          "productId": "kyorp-sku-152",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP LONG WEAR H WID STAYS PUT ALL DAY MATTE LIPSTICK ARE NONDRYING FORMULA INTENSE COLOUR VELVET MATTE FINISH INFUSED WITH NATURAL OIL.jpeg",
+      "fileName": "KYORP LONG WEAR H WID STAYS PUT ALL DAY MATTE LIPSTICK ARE NONDRYING FORMULA INTENSE COLOUR VELVET MATTE FINISH INFUSED WITH NATURAL OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338605,
+      "sha256": "7eca733a7fad3dc5939e65ac74c75036dd1de7997d030a659dce069a0193a5c6",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/154/images",
+      "mappings": [
+        {
+          "sku": "154",
+          "productId": "kyorp-sku-154",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP NEE T BUDA SSN ALND SOFT HAIR BRUSH BABY BATH KIT LI GENTLE COMB CLEANSE NOURISHES PROTECTS MIN FROM HEAD TO TOE L HOODED TOWEL MUSLIN CLOTH NI EX KYORP KYORP KYORP WA BABY KYORP WATERBASED WIPES EE PHIR BODY WASH.jpeg",
+      "fileName": "KYORP NEE T BUDA SSN ALND SOFT HAIR BRUSH BABY BATH KIT LI GENTLE COMB CLEANSE NOURISHES PROTECTS MIN FROM HEAD TO TOE L HOODED TOWEL MUSLIN CLOTH NI EX KYORP KYORP KYORP WA BABY KYORP WATERBASED WIPES EE PHIR BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 364162,
+      "sha256": "948b1471df22c9c708d697e242ba0bf81ad92fb30d3771219b8a4da42f779f7c",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/204/images",
+      "mappings": [
+        {
+          "sku": "204",
+          "productId": "kyorp-sku-204",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP OR ADVANCED HAIRCARE NNA EY BEIV ACYOND SCALP DETOX RE OME AMPOO KYORFP ADVANCED HAIRCARE CLEANSE PURIFY BALANCE ENS SCALP DETOX A A OA B G SHAMPOO.jpeg",
+      "fileName": "KYORP OR ADVANCED HAIRCARE NNA EY BEIV ACYOND SCALP DETOX RE OME AMPOO KYORFP ADVANCED HAIRCARE CLEANSE PURIFY BALANCE ENS SCALP DETOX A A OA B G SHAMPOO.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348406,
+      "sha256": "e65d8023b69d371e196e6e79ae811a59ddcf6031034d7c724840297959d170f8",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/105/images",
+      "mappings": [
+        {
+          "sku": "105",
+          "productId": "kyorp-sku-105",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP PEFETED BY AY IVA ROOTED IN AYURVEDA SECT WI D WADE TOR PERFECTED BY SCIENCE CONSNS I HYDRATING IL A GENTLE BLEND OF BARRIER CLEANSER.jpeg",
+      "fileName": "KYORP PEFETED BY AY IVA ROOTED IN AYURVEDA SECT WI D WADE TOR PERFECTED BY SCIENCE CONSNS I HYDRATING IL A GENTLE BLEND OF BARRIER CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 229677,
+      "sha256": "01dc00dba20beb01e84afa576246c0ae1868d3ccb942a461bdcfea6b6f0909f0",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/045/images",
+      "mappings": [
+        {
+          "sku": "045",
+          "productId": "kyorp-sku-045",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP REFINES TEXTURE O R IN DEEPLY FIR SOOTHES NOURISHES CLEANS PORES THS PEELOFF GLOW MASK.jpeg",
+      "fileName": "KYORP REFINES TEXTURE O R IN DEEPLY FIR SOOTHES NOURISHES CLEANS PORES THS PEELOFF GLOW MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 371806,
+      "sha256": "624efc5fb9b2ae6f92cab3bd57897fea00cd09da7fd5818e36a604731f89914f",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/061/images",
+      "mappings": [
+        {
+          "sku": "061",
+          "productId": "kyorp-sku-061",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 301178,
+      "sha256": "44b498bbab1b1de80b464c9eb9c353eb0a055bac8061ccc17733a3764c41c0b3",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_1.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 371638,
+      "sha256": "702f3f875f8331678e95588320c4d064221aa07aca051db00d543340dfe8abfb",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_10.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_10.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 261901,
+      "sha256": "48ff227ef9193c2f38f55d12f37628bf39acc0243756cfb735357964b2a410d8",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 10
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_11.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_11.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 255044,
+      "sha256": "564bab6dccbd59cf9b887ea27cb97f35963b7ca74b6d5dc4a1b7dbaaba554238",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 11
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_12.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_12.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 289263,
+      "sha256": "cdfdd4ca9de845e78435af4764e4ad2cf975cc4ced2e9e9b35c36daf769eae6a",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 12
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_13.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_13.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 285935,
+      "sha256": "4c339fc6a3730451141e4795f51e4c9d814d6a1e6555f85ab667e89304a41ad7",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 13
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_14.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_14.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 275428,
+      "sha256": "6a1c245cf121b1cc920eeb34f909d7903d81c1e3011d011f5d810bfc87d7b6f9",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 14
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_16.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_16.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 297841,
+      "sha256": "29ae8c72dbe11dd1403758617285eed080f65b8b4b360480d946aa7ec4c7a0c2",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 16
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_17.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_17.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 298201,
+      "sha256": "54a58f2e49be0b0ad1c436dfdbb3dc5d7a2ff50f44e34db70524d7725dd459d1",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 17
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_18.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_18.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 297004,
+      "sha256": "80f9afbc3b594c943995a34d2744a45d3ff482928dab0521fe8b2d1c0d2f9112",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 18
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_19.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_19.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 322022,
+      "sha256": "ad70da837e336f53bc97b371f7e54ae8a09b8cae316db1813c20df1963b2b58f",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 19
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_2.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345039,
+      "sha256": "da53fe5999b71eb43954b0cb884c4a9850149513466aaf030832d3515cf475f7",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_20.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_20.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 281424,
+      "sha256": "d6aa3f1845c7b6d9d979e31658ec19e208c808d3f5addf48d14f912bd93d3f87",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 20
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_21.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_21.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 327479,
+      "sha256": "c5a65772733ef34d53520c1abaa575b8da26c4ede860cc0268849cd420087666",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 21
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_3.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_3.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 347314,
+      "sha256": "17506143e6bc27d5482c56748c5b20b918c39838a4d616ca0b6a2586c4bce60a",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_4.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_4.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 342959,
+      "sha256": "1e784e2b9d6be8a2ec36099bca1b33b42a8c3c319690a49bbd73c520dabe67b3",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_5.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_5.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 382262,
+      "sha256": "8da843a55fb12bdeb0b0de94e715457bbf1af9d2ab6636e30d78c1f9a9aee1ac",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_6.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_6.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319790,
+      "sha256": "bf7006d47df280071101f00aa47d0d6b83aef043924a7808d32bd038cb826596",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 6
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_7.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_7.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 235307,
+      "sha256": "b76679ceb11c9499ea95e0e0789949ad49b396058cd6b15a915d7ffbd16996a5",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 7
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_8.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_8.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 191990,
+      "sha256": "2e77ca9bfc62eaf16c582351f43254436ed53919c8f061fd9961dd664b28b043",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 8
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_9.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_9.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 266870,
+      "sha256": "c2e02754d165db1cbc8812c1d665a84d920e3fe2f91def5ab4470be88e63bc37",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/001/images",
+      "mappings": [
+        {
+          "sku": "001",
+          "productId": "kyorp-sku-001",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 9
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP SOOTHES S ANTICHAFING PROTECTION IRRITATION FEMININE WELLNESS CREATES A BREATHABLE BARRIER TO REDUCE FRICTION CHAFIR SOOTHES IRRITATION D PREVENTION BALM.jpeg",
+      "fileName": "KYORP SOOTHES S ANTICHAFING PROTECTION IRRITATION FEMININE WELLNESS CREATES A BREATHABLE BARRIER TO REDUCE FRICTION CHAFIR SOOTHES IRRITATION D PREVENTION BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 363966,
+      "sha256": "76a1a9b77fadd2903d5f9b68efd07f1114400200fd32f5b984a3bb369a5d3eaa",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/243/images",
+      "mappings": [
+        {
+          "sku": "243",
+          "productId": "kyorp-sku-243",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP TED LONG WEAR H ATURE OND STAYS PUT ALL DAY LIQUID LIP COLOUR CARE TRANSFERRESISTANT INTENSE COLOUR WEIGHTLESS FEEL TRANSFER A LONG WEAR NO SMUDGING NO FADING Y OM NOURISHING FORMULA O NI WITH SAFFRON JOJOBA OIL.jpeg",
+      "fileName": "KYORP TED LONG WEAR H ATURE OND STAYS PUT ALL DAY LIQUID LIP COLOUR CARE TRANSFERRESISTANT INTENSE COLOUR WEIGHTLESS FEEL TRANSFER A LONG WEAR NO SMUDGING NO FADING Y OM NOURISHING FORMULA O NI WITH SAFFRON JOJOBA OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 334543,
+      "sha256": "d88dc6ecb1ca8d9013def31fedd2c05e80a0742b238e10c1507adcd82945f211",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/156/images",
+      "mappings": [
+        {
+          "sku": "156",
+          "productId": "kyorp-sku-156",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP TO DETOXIFY BRIGHTEN AND REJUVENATE SKIN BRIGHTENS EVENS TONE I AN A SAFFRON AND NIACINAMIDE HELP SAFFRON WHE REDUCE DULLNESS AND ENHANCE II AIG NATURAL RADIANCE GLOW MASK.jpeg",
+      "fileName": "KYORP TO DETOXIFY BRIGHTEN AND REJUVENATE SKIN BRIGHTENS EVENS TONE I AN A SAFFRON AND NIACINAMIDE HELP SAFFRON WHE REDUCE DULLNESS AND ENHANCE II AIG NATURAL RADIANCE GLOW MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360826,
+      "sha256": "f7d2e448fbd911a1aae8e5cb3f1e9d2f45cba394dfc120a390e58f6bd9e9c888",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/057/images",
+      "mappings": [
+        {
+          "sku": "057",
+          "productId": "kyorp-sku-057",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP V SAFFRON PALE BATHING SOAP BAR CLEANSE NOURISH BRIGHTEN WE CC VT J I SAFFRON EXTRACT SHEA BUTTER ALOE VERA NATURAL WI RADIANCE SAFFRON EXTRACT SHEA BUTTER ALOE VERA WW VITAMIN E ALMOND OIL.jpeg",
+      "fileName": "KYORP V SAFFRON PALE BATHING SOAP BAR CLEANSE NOURISH BRIGHTEN WE CC VT J I SAFFRON EXTRACT SHEA BUTTER ALOE VERA NATURAL WI RADIANCE SAFFRON EXTRACT SHEA BUTTER ALOE VERA WW VITAMIN E ALMOND OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 314802,
+      "sha256": "63dc6bc35d3c44d147cbb4ca8da2d35ff7f12bf9e9e19b0bd5ce8c16733a3d6c",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/099/images",
+      "mappings": [
+        {
+          "sku": "099",
+          "productId": "kyorp-sku-099",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP VISIBLY SMOOTHS ROOTED SKIN TEXTURE NATURE COMPACT LONG WEAR H GEYOND FACE POWDER AT ALLDAY FLAWLESS FINISH SKINCARE MATIFIES CONTROLS OIL.jpeg",
+      "fileName": "KYORP VISIBLY SMOOTHS ROOTED SKIN TEXTURE NATURE COMPACT LONG WEAR H GEYOND FACE POWDER AT ALLDAY FLAWLESS FINISH SKINCARE MATIFIES CONTROLS OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345556,
+      "sha256": "2ce6094f41e85a3bf412cc2fb79021cd67a15e095d28f88b2de15ecec34a2694",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/131/images",
+      "mappings": [
+        {
+          "sku": "131",
+          "productId": "kyorp-sku-131",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP WV NURTURE FOR A BRIGHTER TOMORROW F BEARD FORA BOLDER MENS KYORP YOU BEARD OIL.jpeg",
+      "fileName": "KYORP WV NURTURE FOR A BRIGHTER TOMORROW F BEARD FORA BOLDER MENS KYORP YOU BEARD OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 301202,
+      "sha256": "10bb01f1624640cf50a6d29acf1fd3ca4255f92621e65574fc4bcc967bfced59",
+      "targetFolder": "KYORP_MEDIA/divisions/men/205/images",
+      "mappings": [
+        {
+          "sku": "205",
+          "productId": "kyorp-sku-205",
+          "divisionId": "men",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP WY BORC TEARFREE PANNE BALANCED WITH NATURAL ABY FORMULA FOR DELICATE SCALP BOTANICALS WA FE GENTLE SHAMPOO.jpeg",
+      "fileName": "KYORP WY BORC TEARFREE PANNE BALANCED WITH NATURAL ABY FORMULA FOR DELICATE SCALP BOTANICALS WA FE GENTLE SHAMPOO.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 301653,
+      "sha256": "6697077705935ffb019689b062a1e30a59acf2ad1ac1bce04633e27a46d75cc3",
+      "targetFolder": "KYORP_MEDIA/divisions/baby/181/images",
+      "mappings": [
+        {
+          "sku": "181",
+          "productId": "kyorp-sku-181",
+          "divisionId": "baby",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/KYORP Y AND NONCAKEY ATUR LONG WEAR H CONTOUR POWDER STAYS FRESH AND DEFINED RE A ALL DAY O NATURAL DEFINITION SILKY MATTE BLENDABLE LONG WEAR NEN SKINCARE INFUSED WITH SAFFRON VITAMIN E A LAN NE LW JOJOBA OIL.jpeg",
+      "fileName": "KYORP Y AND NONCAKEY ATUR LONG WEAR H CONTOUR POWDER STAYS FRESH AND DEFINED RE A ALL DAY O NATURAL DEFINITION SILKY MATTE BLENDABLE LONG WEAR NEN SKINCARE INFUSED WITH SAFFRON VITAMIN E A LAN NE LW JOJOBA OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350227,
+      "sha256": "6b3b906527515af9eedc8549f24be4444c514570103150bcc2f19e5e08a4ea16",
+      "targetFolder": "KYORP_MEDIA/divisions/beauty/141/images",
+      "mappings": [
+        {
+          "sku": "141",
+          "productId": "kyorp-sku-141",
+          "divisionId": "beauty",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/LUSH NOURISH SHAMPOO.jpeg",
+      "fileName": "LUSH NOURISH SHAMPOO.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 370270,
+      "sha256": "cf1dcbdd613aba141834d0b489a23c17532f6298e55876bbf364e2928b3e01ea",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/102/images",
+      "mappings": [
+        {
+          "sku": "102",
+          "productId": "kyorp-sku-102",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/MATTE CONTROL CREAM.jpeg",
+      "fileName": "MATTE CONTROL CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350681,
+      "sha256": "7f0026a5dd943c08d6396aff6eaa4ea95bd0a52b702940a75148a2810b6bf88d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/024/images",
+      "mappings": [
+        {
+          "sku": "024",
+          "productId": "kyorp-sku-024",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/MEN'S AFTER-SHAVE RECOVERY GEL.jpeg",
+      "fileName": "MEN'S AFTER-SHAVE RECOVERY GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 323417,
+      "sha256": "9dff8b8b80e8cb095e4a90a9a34962466ff73d8b26d8128d738d31bcc89e72b0",
+      "targetFolder": "KYORP_MEDIA/divisions/men/207/images",
+      "mappings": [
+        {
+          "sku": "207",
+          "productId": "kyorp-sku-207",
+          "divisionId": "men",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/MEN'S FACE CLEANSER.jpeg",
+      "fileName": "MEN'S FACE CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 313766,
+      "sha256": "017206f7e6d738dd6a5fd5bd2b9b3f35954c523d6d837f70bbd7f649c8bf6faa",
+      "targetFolder": "KYORP_MEDIA/divisions/men/208/images",
+      "mappings": [
+        {
+          "sku": "208",
+          "productId": "kyorp-sku-208",
+          "divisionId": "men",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/MENSTRUAL COMFORT BALM.jpeg",
+      "fileName": "MENSTRUAL COMFORT BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 310424,
+      "sha256": "d9291bc51689725324c70afd57866a74d27d4927be82c6746c1a2f78b7e172e5",
+      "targetFolder": "KYORP_MEDIA/divisions/femme/221/images",
+      "mappings": [
+        {
+          "sku": "221",
+          "productId": "kyorp-sku-221",
+          "divisionId": "femme",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/MENSTRUAL COMFORT BALM_1.jpeg",
+      "fileName": "MENSTRUAL COMFORT BALM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 379256,
+      "sha256": "5819e9e6564a0806ffc0cc881439021146bfaa4b1b096dd127ec41036f9a8741",
+      "targetFolder": "KYORP_MEDIA/divisions/femme/221/images",
+      "mappings": [
+        {
+          "sku": "221",
+          "productId": "kyorp-sku-221",
+          "divisionId": "femme",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/NEEM PURIFY WASH.jpeg",
+      "fileName": "NEEM PURIFY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 383996,
+      "sha256": "72281eba252649cc1168cc7030aea6e778969600a9fd230cf0ce088ed0a46399",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/041/images",
+      "mappings": [
+        {
+          "sku": "041",
+          "productId": "kyorp-sku-041",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/NIGHT RENEWAL SERUM.jpeg",
+      "fileName": "NIGHT RENEWAL SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368051,
+      "sha256": "0e5cb55839697a835b30818c90f77e360da52ea138849473c1eae070bf1e06a4",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/012/images",
+      "mappings": [
+        {
+          "sku": "012",
+          "productId": "kyorp-sku-012",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/NIGHT REPAIR OIL.jpeg",
+      "fileName": "NIGHT REPAIR OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 341875,
+      "sha256": "673763139b3a1f40d4e8f20a73b8d33f21717fbc5860d1af20b66cbae3fd4968",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/069/images",
+      "mappings": [
+        {
+          "sku": "069",
+          "productId": "kyorp-sku-069",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/OVERNIGHT REPAIR CREAM.jpeg",
+      "fileName": "OVERNIGHT REPAIR CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360054,
+      "sha256": "eda3e71163694c8a1dc746ac1aba6f7e50d82b9d751e26243d0506dbddce4254",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/029/images",
+      "mappings": [
+        {
+          "sku": "029",
+          "productId": "kyorp-sku-029",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/OVERNIGHT REPAIR MASK.jpeg",
+      "fileName": "OVERNIGHT REPAIR MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 325881,
+      "sha256": "5b76cf8854fe3ce7944150dd8524db846f3f0679c908470faee2ced6fe2cd2ad",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/060/images",
+      "mappings": [
+        {
+          "sku": "060",
+          "productId": "kyorp-sku-060",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/PEPTIDE RESTORE SERUM.jpeg",
+      "fileName": "PEPTIDE RESTORE SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 390795,
+      "sha256": "c333d7f2ec092804afe99f90c5114242fac2197daf042ccbc80949e7c57c2872",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/016/images",
+      "mappings": [
+        {
+          "sku": "016",
+          "productId": "kyorp-sku-016",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/PH-BALANCED INTIMATE WASH.jpeg",
+      "fileName": "PH-BALANCED INTIMATE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 321236,
+      "sha256": "c586f39a6fd313eb413aa1e454b042813d0cc1ed83dc067c037f289229cad08e",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/PIGMENT CORRECT SERUM.jpeg",
+      "fileName": "PIGMENT CORRECT SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336949,
+      "sha256": "b058debd036afddcaf12c14d5490ce5b440a75fec5af01d7cb61ea2726897a8d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/007/images",
+      "mappings": [
+        {
+          "sku": "007",
+          "productId": "kyorp-sku-007",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/PORE REFINE SERUM.jpeg",
+      "fileName": "PORE REFINE SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332914,
+      "sha256": "0272a6a61e0674eaedd71ec4928d76d08246a79171792c4a758e1a288d50373d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/010/images",
+      "mappings": [
+        {
+          "sku": "010",
+          "productId": "kyorp-sku-010",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/POST-SHAVE INTIMATE SOOTHING GEL.jpeg",
+      "fileName": "POST-SHAVE INTIMATE SOOTHING GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336326,
+      "sha256": "fc4edbebf7f68b8fbf650f609732c4617f9e9f1e3f3e4991a656464dc6e5aded",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/245/images",
+      "mappings": [
+        {
+          "sku": "245",
+          "productId": "kyorp-sku-245",
+          "divisionId": "intimate",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/POST-SHAVE INTIMATE SOOTHING GEL_1.jpeg",
+      "fileName": "POST-SHAVE INTIMATE SOOTHING GEL_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329410,
+      "sha256": "79d077a538a906eafd1c65a16ebf53d069d48472ef175f6e8be8f3e01b7fa504",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/245/images",
+      "mappings": [
+        {
+          "sku": "245",
+          "productId": "kyorp-sku-245",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/POST-WORKOUT INTIMATE CLEANSER.jpeg",
+      "fileName": "POST-WORKOUT INTIMATE CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 377183,
+      "sha256": "2196a429d61c2b95557c4f624b261abe167ac194df644b0a71886f9421f1d6c3",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "relPath": "image/RADIANCE BOOST CREAM.jpeg",
+      "fileName": "RADIANCE BOOST CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355398,
+      "sha256": "23d1ff5dc3bb78d4ece82e3eccb02bd28aa3d2ba7144b79bff4e2eb77e235b19",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/033/images",
+      "mappings": [
+        {
+          "sku": "033",
+          "productId": "kyorp-sku-033",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON ANTIOXIDANT SERUM.jpeg",
+      "fileName": "SAFFRON ANTIOXIDANT SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 358630,
+      "sha256": "46108853d49ded02043b306a62eda6c8d1efaada17882ca1c2fbbd218fb64211",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/026/images",
+      "mappings": [
+        {
+          "sku": "026",
+          "productId": "kyorp-sku-026",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON GENTLE CLEANSER.jpeg",
+      "fileName": "SAFFRON GENTLE CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368924,
+      "sha256": "4d8eecaeba9e1623e4514848f4961781598f3965cd02e89ba5b343aafea9b377",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/036/images",
+      "mappings": [
+        {
+          "sku": "036",
+          "productId": "kyorp-sku-036",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON GENTLE CLEANSER_1.jpeg",
+      "fileName": "SAFFRON GENTLE CLEANSER_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 187792,
+      "sha256": "cbc46144a0d1e2f446056530861addfd4b1db063c40cef7627f9d13ad4bab2e7",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/036/images",
+      "mappings": [
+        {
+          "sku": "036",
+          "productId": "kyorp-sku-036",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON GLOW CREAM.jpeg",
+      "fileName": "SAFFRON GLOW CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 357584,
+      "sha256": "76096c86608cb76e85ecf32243393c2f5258a857980d3dd6338ff5dbc9d076c6",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/021/images",
+      "mappings": [
+        {
+          "sku": "021",
+          "productId": "kyorp-sku-021",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON HAIR STRENGTHENING OIL.jpeg",
+      "fileName": "SAFFRON HAIR STRENGTHENING OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 340632,
+      "sha256": "9a4c24f425a9051ddc5a39b3895883ec69dc89c9a7d5b61c4fd8bc7806b13c08",
+      "targetFolder": "KYORP_MEDIA/divisions/hair-science/101/images",
+      "mappings": [
+        {
+          "sku": "101",
+          "productId": "kyorp-sku-101",
+          "divisionId": "hair-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON RADIANCE BODY WASH.jpeg",
+      "fileName": "SAFFRON RADIANCE BODY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338485,
+      "sha256": "84f83b465cfb407cda9be90ff34d981d35a28eebd1ac2b429f3ee982a0c39e7b",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/077/images",
+      "mappings": [
+        {
+          "sku": "077",
+          "productId": "kyorp-sku-077",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SAFFRON RADIANCE BODY WASH_1.jpeg",
+      "fileName": "SAFFRON RADIANCE BODY WASH_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 372623,
+      "sha256": "4f040a4ae07e1c1a6c646a206fdee755a6d76cef16f3af3288635718c8cc158f",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/077/images",
+      "mappings": [
+        {
+          "sku": "077",
+          "productId": "kyorp-sku-077",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/SENSITIVE EXTERNAL CLEANSING GEL.jpeg",
+      "fileName": "SENSITIVE EXTERNAL CLEANSING GEL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 353343,
+      "sha256": "a462aa0c0ac08b71591744410d10fb5e45ddffe3c2e85cbcaf98aea7111a9da9",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "relPath": "image/SENSITIVE INTIMATE CLEANSER.jpeg",
+      "fileName": "SENSITIVE INTIMATE CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348261,
+      "sha256": "2340c69030eb30ca5c01f66e0da1994183dd7f77afacf87cca8cbf3443b87f72",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/235/images",
+      "mappings": [
+        {
+          "sku": "235",
+          "productId": "kyorp-sku-235",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 5
+        }
+      ]
+    },
+    {
+      "relPath": "image/SENSITIVE SKIN CLEANSER.jpeg",
+      "fileName": "SENSITIVE SKIN CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 359403,
+      "sha256": "f2a3eb244e5dc294e9f8ee5b2087452060c64ff682545d82ce5bd5871022d160",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/045/images",
+      "mappings": [
+        {
+          "sku": "045",
+          "productId": "kyorp-sku-045",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/SKIN CALM CREAM.jpeg",
+      "fileName": "SKIN CALM CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348621,
+      "sha256": "39af1e45b94730db45d825851bcd533ecb6b7a8e200588458e46cc1e4474af34",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/030/images",
+      "mappings": [
+        {
+          "sku": "030",
+          "productId": "kyorp-sku-030",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SKIN REPAIR BALM.jpeg",
+      "fileName": "SKIN REPAIR BALM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360753,
+      "sha256": "f6bfc91ea91a62bb2b6a097169a36749bd6bf85d39ab162f7793fae8326a3955",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/032/images",
+      "mappings": [
+        {
+          "sku": "032",
+          "productId": "kyorp-sku-032",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SKIN TIGHTENING MASK.jpeg",
+      "fileName": "SKIN TIGHTENING MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 340264,
+      "sha256": "09169d63cd2054c5a3a6d92b3dfaf389f38ada70c389021b7af253bad771ff43",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/066/images",
+      "mappings": [
+        {
+          "sku": "066",
+          "productId": "kyorp-sku-066",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/SKIN TIGHTENING MASK_1.jpeg",
+      "fileName": "SKIN TIGHTENING MASK_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 327884,
+      "sha256": "c2f12443735d85ad2601d9fcec141922bee8c94b831b184c8b6ab3776f505c79",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/066/images",
+      "mappings": [
+        {
+          "sku": "066",
+          "productId": "kyorp-sku-066",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/TEXTURE SMOOTH CREAM.jpeg",
+      "fileName": "TEXTURE SMOOTH CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 354922,
+      "sha256": "d5d9afba91a177910f746c2693eeb2a12951410f930ad617265be02411a1c599",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/034/images",
+      "mappings": [
+        {
+          "sku": "034",
+          "productId": "kyorp-sku-034",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ULTRA HYDRATION BODY LOTION.jpeg",
+      "fileName": "ULTRA HYDRATION BODY LOTION.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 330807,
+      "sha256": "85a0c882b039b08000fce936b74471b397d185eb7bc00c88ad3d901cfef082cb",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/086/images",
+      "mappings": [
+        {
+          "sku": "086",
+          "productId": "kyorp-sku-086",
+          "divisionId": "body-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/ULTRA HYDRATION BODY LOTION_1.jpeg",
+      "fileName": "ULTRA HYDRATION BODY LOTION_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 346439,
+      "sha256": "2aa8a4856d13fe0fcf58973290f6401644ef0e850e00bb51c9707568b4bed181",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/086/images",
+      "mappings": [
+        {
+          "sku": "086",
+          "productId": "kyorp-sku-086",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/ULTRA HYDRATION BODY LOTION_2.jpeg",
+      "fileName": "ULTRA HYDRATION BODY LOTION_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332006,
+      "sha256": "05a33eabe3834be1b7cc4cebb5497bc8e1590fe9ea0f172de1618ccb1a413e5d",
+      "targetFolder": "KYORP_MEDIA/divisions/body-science/086/images",
+      "mappings": [
+        {
+          "sku": "086",
+          "productId": "kyorp-sku-086",
+          "divisionId": "body-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/ULTRA HYDRATION CREAM.jpeg",
+      "fileName": "ULTRA HYDRATION CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356586,
+      "sha256": "fb44646782edda28eaf34dcdf337562eb61ceb33939adfbb49ea640c07a2f6a4",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/022/images",
+      "mappings": [
+        {
+          "sku": "022",
+          "productId": "kyorp-sku-022",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/UNDER EYE CREAM.jpeg",
+      "fileName": "UNDER EYE CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 343751,
+      "sha256": "ef3561f4149fd22cb7db5999e270927efbcff5720ff093c8830c1932630ee1fd",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/028/images",
+      "mappings": [
+        {
+          "sku": "028",
+          "productId": "kyorp-sku-028",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/UNDER EYE MASK.jpeg",
+      "fileName": "UNDER EYE MASK.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 347666,
+      "sha256": "8a0bf001795f119ec65ab0f6b6fd89dfded6e684128ec679870e5b70bef81257",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/063/images",
+      "mappings": [
+        {
+          "sku": "063",
+          "productId": "kyorp-sku-063",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/UNDER-EYE REPAIR SERUM.jpeg",
+      "fileName": "UNDER-EYE REPAIR SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 322318,
+      "sha256": "4a0073a1021b76c26021f268bf270280d7ee9e9cf04952f6cba52a4b23712e51",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/008/images",
+      "mappings": [
+        {
+          "sku": "008",
+          "productId": "kyorp-sku-008",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/VITAMIN INFUSION BRIGHT SERUM.jpeg",
+      "fileName": "VITAMIN INFUSION BRIGHT SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 315101,
+      "sha256": "e90dfa236b8976b0044dc32fa476824d46b71e6f749cb95281641e3ef5ca0e7c",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/004/images",
+      "mappings": [
+        {
+          "sku": "004",
+          "productId": "kyorp-sku-004",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/VULVAR SKIN BARRIER CREAM.jpeg",
+      "fileName": "VULVAR SKIN BARRIER CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 309802,
+      "sha256": "e9abff06b5a70cbed46b93bf248422aafc191a65857ef03a4b7a5bceca761754",
+      "targetFolder": "KYORP_MEDIA/divisions/intimate/251/images",
+      "mappings": [
+        {
+          "sku": "251",
+          "productId": "kyorp-sku-251",
+          "divisionId": "intimate",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH ELIXIR OIL.jpeg",
+      "fileName": "YOUTH ELIXIR OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336850,
+      "sha256": "18d1c90f2eb36a12f3c56e930152686859e711968c4f8ff9a4efde908974428d",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/068/images",
+      "mappings": [
+        {
+          "sku": "068",
+          "productId": "kyorp-sku-068",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH ELIXIR OIL_1.jpeg",
+      "fileName": "YOUTH ELIXIR OIL_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 351306,
+      "sha256": "f14687011cf5ddf82522e8c3de3626bfd5d2c44df2a98dab44c2799647d8e122",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/068/images",
+      "mappings": [
+        {
+          "sku": "068",
+          "productId": "kyorp-sku-068",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH ELIXIR OIL_2.jpeg",
+      "fileName": "YOUTH ELIXIR OIL_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 340212,
+      "sha256": "c3612364d1751d3cc8a95acfa78ae4faaaa4eb4d1a3ca69f04c367a8d2a636f0",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/068/images",
+      "mappings": [
+        {
+          "sku": "068",
+          "productId": "kyorp-sku-068",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH LOCK CREAM.jpeg",
+      "fileName": "YOUTH LOCK CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 344394,
+      "sha256": "a3ea3b034e104409e09110a92fde3048ade764fcc3451e469940b6c2926d5afa",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/035/images",
+      "mappings": [
+        {
+          "sku": "035",
+          "productId": "kyorp-sku-035",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH LOCK CREAM_1.jpeg",
+      "fileName": "YOUTH LOCK CREAM_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 376394,
+      "sha256": "d86affaac58679d9e1c20ae8e52e41c237d3ba227cb1be3d298c1e24dfdf7931",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/035/images",
+      "mappings": [
+        {
+          "sku": "035",
+          "productId": "kyorp-sku-035",
+          "divisionId": "skin-science",
+          "isPrimary": false,
+          "sortOrder": 1
+        }
+      ]
+    },
+    {
+      "relPath": "image/YOUTH RESTORE ELIXIR SERUM.jpeg",
+      "fileName": "YOUTH RESTORE ELIXIR SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332552,
+      "sha256": "2d69d0569250b3c15546769bc4dde415600793b415b25168f4bbef037c1ad9fb",
+      "targetFolder": "KYORP_MEDIA/divisions/skin-science/003/images",
+      "mappings": [
+        {
+          "sku": "003",
+          "productId": "kyorp-sku-003",
+          "divisionId": "skin-science",
+          "isPrimary": true,
+          "sortOrder": 0
+        }
+      ]
+    }
+  ],
+  "unmappedImages": [
+    {
+      "relPath": "image/ALCOHOL-FREE MOUTHWASH.jpeg",
+      "fileName": "ALCOHOL-FREE MOUTHWASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 347225,
+      "sha256": "2cec0f4b5fea8c3760f3db8358fdace615d7737a6c5e05fc2ac66f6ccf9ed7a2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/BABY BOTTLE & UTENSIL CLEANSER.jpeg",
+      "fileName": "BABY BOTTLE & UTENSIL CLEANSER.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329265,
+      "sha256": "63110a29c1450339b7796ae7e8c3679d8847624a6778d9c8cc39579087a8a37b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/BABY LAUNDRY WASH.jpeg",
+      "fileName": "BABY LAUNDRY WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 315972,
+      "sha256": "a783316251e84256d72b01cd9050e8864e325f6736a41b4326134be4f3cc7b0a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP ADVANCED BEAUTY SAFFRON EXTRACT HELPS MAINTAIN NAIL HEALTH HY NAIL POLISH VITAMIN E NOURISHES AND REMOVER S PREVENTS DRYNESS WY WO GENTLE YET POWERFUL Y ALMOND OIL.jpeg",
+      "fileName": "KYORP ADVANCED BEAUTY SAFFRON EXTRACT HELPS MAINTAIN NAIL HEALTH HY NAIL POLISH VITAMIN E NOURISHES AND REMOVER S PREVENTS DRYNESS WY WO GENTLE YET POWERFUL Y ALMOND OIL.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 292602,
+      "sha256": "569d028a848a7d9638d1f716cc98d8e871b5b4e619c4502d82409bb42a467ee3",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP GENTLE PH BALANCED CLEANSING FEMININE WELLNESS MI TAIN ER SLL BODYTOBODY DEEP YET GENTLE CLEANSING ABE RAND VA PUL INTIMATE I HYGIENE WASH.jpeg",
+      "fileName": "KYORP GENTLE PH BALANCED CLEANSING FEMININE WELLNESS MI TAIN ER SLL BODYTOBODY DEEP YET GENTLE CLEANSING ABE RAND VA PUL INTIMATE I HYGIENE WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 361802,
+      "sha256": "b08d5a91838c459a304fdec7ed30e3a00100b5667f3e908811a9ff309e9711d8",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP IY FORA NURTURE FOR A BRIGHTER TOMORROW X STRONGER QT YOU MENS RHY BEARD WASH.jpeg",
+      "fileName": "KYORP IY FORA NURTURE FOR A BRIGHTER TOMORROW X STRONGER QT YOU MENS RHY BEARD WASH.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 344750,
+      "sha256": "374805ea0382e73f59589cf5a6d71db5ff0136b7f7bcde34ab6675bf20f2163f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 337210,
+      "sha256": "3997176ef847fc02b0fbd53e438b08f8113e03d9d0d14aa4bfd78b95a9c2a9fa",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_1.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_1.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345381,
+      "sha256": "778ecff302e0ee2c10e4d16327cd487a5610571b128eebb7a85ade05380af593",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_2.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_2.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 315794,
+      "sha256": "c056fa0fb6745a3592048f7cc341883a131eb911abbadd9890b0872fcefc5e0a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_3.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_3.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 335852,
+      "sha256": "78cbb38b432ff2347c5114771adb7199f6f5b114fd4c2394dbae9be7daeceb9d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_4.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_4.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 344945,
+      "sha256": "672661a97e437de506e032c8052ad114734316d34a2674b39afd4cfdf799e9e0",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_5.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_5.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338578,
+      "sha256": "05729c9602b40142e777e26985466783d609dd117791e905049b12e013cef135",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_6.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_6.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 353734,
+      "sha256": "be8c8db077eb205062c24cf642762fbbe8a4b93a819b8eb4ce898e4d807e0e4c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/KYORP SIGNATURE WELLNESS BOX_7.jpeg",
+      "fileName": "KYORP SIGNATURE WELLNESS BOX_7.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 113545,
+      "sha256": "50f226079a89a2c14110fb1d614ba997a2da3cacaafcf23613904f65692aa314",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/MEN'S VITAMIN C SERUM.jpeg",
+      "fileName": "MEN'S VITAMIN C SERUM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329155,
+      "sha256": "530db4b4c0c8de7b9b74cb5c6d39c99d67185c1393f30a080e820fdd20f25749",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/ROSACEA-PRONE SKIN CALMING CREAM.jpeg",
+      "fileName": "ROSACEA-PRONE SKIN CALMING CREAM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 383112,
+      "sha256": "e95b5866d471c9c98b3f09f1511e21841407fe4ab574b0a80842970d4d7aba6a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_0.jpeg",
+      "fileName": "Unknown_Product_0.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 306645,
+      "sha256": "25973a4fbce2883362ae6ecf1960e9850dc02954f1d11bbfa79b4baf10ec102d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_105.jpeg",
+      "fileName": "Unknown_Product_105.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 314392,
+      "sha256": "71c81410b5930f5d264b0f6a5e0dce5697dfd03ecd44ce2cb9e9922bcfde9bf6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_114.jpeg",
+      "fileName": "Unknown_Product_114.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 306859,
+      "sha256": "cd6ca2fb3a8dca86508ad30903fd45371c16461d35a880108bdffc7e69761ec4",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_120.jpeg",
+      "fileName": "Unknown_Product_120.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 333227,
+      "sha256": "543df9e6ba1636fda7e806ae97a56f4930c3d01398fb5339805818b54a43328a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_125.jpeg",
+      "fileName": "Unknown_Product_125.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 325235,
+      "sha256": "f32555a8ae4897d511a90bf0a91151d33bb0b1691e319961504a24627bfd3e01",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_129.jpeg",
+      "fileName": "Unknown_Product_129.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360429,
+      "sha256": "fcb83b5320e406d7b24896c0b76cadc409f0db4a92afd5c2f9a0821b2f464f0f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_130.jpeg",
+      "fileName": "Unknown_Product_130.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350548,
+      "sha256": "a717a10d9bea4015f038e10f94d93e0713374ce33e981e7522e75ee9906f90f6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_137.jpeg",
+      "fileName": "Unknown_Product_137.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 329369,
+      "sha256": "80a7de44f07c39e3e283e9992f30f8ad04ce41bd92729ba2112d795cbf0b9041",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_148.jpeg",
+      "fileName": "Unknown_Product_148.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 341132,
+      "sha256": "c838fcdd65045549ccbad63f65e9bb2f4e84153cf2f03e32cb2f8b94cb771ac7",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_158.jpeg",
+      "fileName": "Unknown_Product_158.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 328570,
+      "sha256": "a330c7959657c6eaba35ca36fff9d71e8a1b888b322db2fc460ed7b8a3f34631",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_16.jpeg",
+      "fileName": "Unknown_Product_16.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 360773,
+      "sha256": "16e934a12aee9fff965c1216d0ed8866f18def29947e1c712f971136d635fccc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_166.jpeg",
+      "fileName": "Unknown_Product_166.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 337074,
+      "sha256": "b7d1962c5c6a8391d7e78bd48a884f11b73faedac1e88e2a76c3ee2d0a3bf625",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_173.jpeg",
+      "fileName": "Unknown_Product_173.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 372373,
+      "sha256": "6c350436433d54d3b4c7eac1eab9e915cdb17fbcb161ea0db6c68a374a8b9113",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_176.jpeg",
+      "fileName": "Unknown_Product_176.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332534,
+      "sha256": "529563379ad8e2f923e874a5720f01c691b3b6946c122a0751dde33b49feaf99",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_178.jpeg",
+      "fileName": "Unknown_Product_178.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 337969,
+      "sha256": "12f58dc8cb106cc9443d77612aa35c7202e702a76402bdbe4ea3aaf5829ed329",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_258.jpeg",
+      "fileName": "Unknown_Product_258.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 315767,
+      "sha256": "574bc7b9a446857282de465bf47ee495622a5f0989520e0a55f213147e73d0b2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_317.jpeg",
+      "fileName": "Unknown_Product_317.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 255319,
+      "sha256": "d7d51c2b5b6e0058df4a05d649f175b8106690f952b835a5c74cdca7a750b5c0",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_51.jpeg",
+      "fileName": "Unknown_Product_51.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 402744,
+      "sha256": "9183baff0c5ea9040ed3ac4ba00425ab41090f4153fbf2fd91582416f9dcb9b3",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_63.jpeg",
+      "fileName": "Unknown_Product_63.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 308271,
+      "sha256": "c6ff9eba20d12cfa33de7e7c0695a34aeb475fead29efb107be71139a096dcb6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_71.jpeg",
+      "fileName": "Unknown_Product_71.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 338773,
+      "sha256": "a5518c8b270d05ee4c603c8b19f93c38c1bacfa5cef3f66d09b2ec1afe1933f6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_75.jpeg",
+      "fileName": "Unknown_Product_75.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 335676,
+      "sha256": "0bde0bc24b5b2c23db4dfa823d84e7558c6cacdbb78257f7c6d6f8b69027e8d9",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_76.jpeg",
+      "fileName": "Unknown_Product_76.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 379702,
+      "sha256": "3c3f3ecb7ebc55ad472b3fca96d312a7a7f47ebe71be67161d49d73b0a1a96c1",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_77.jpeg",
+      "fileName": "Unknown_Product_77.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 384111,
+      "sha256": "cb42f9d53cf66cd641e67fe763ab5683444e0a4d9c64239a5fa42d9412d6ce4c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unknown_Product_88.jpeg",
+      "fileName": "Unknown_Product_88.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 380482,
+      "sha256": "c02281dfbbb34f209e481b16ab7578533bd53ed9d0ef6c25a5c9e466eb4edad9",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_106.jpeg",
+      "fileName": "Unmatched_Product_106.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 344545,
+      "sha256": "16ab125cc05c668f636cdf7e20f165d0098cb5c4ee72f70045700be777d87c38",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_107.jpeg",
+      "fileName": "Unmatched_Product_107.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 319975,
+      "sha256": "2541ec0b6a2b276a90b4a8629ae9686221423800b3923da7c0c8b6eef7229cbb",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_108.jpeg",
+      "fileName": "Unmatched_Product_108.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 308396,
+      "sha256": "d9bd1ee7238d25acae9cd51fe12a28ce022bf02cc3af4370812b9df0f5d5e404",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_109.jpeg",
+      "fileName": "Unmatched_Product_109.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 337390,
+      "sha256": "a4d74abef687a0ec4a808dfcbd1034c5d76e026630edcff478228937a9e1e015",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_112.jpeg",
+      "fileName": "Unmatched_Product_112.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 373851,
+      "sha256": "4103aa67195db4aec61bf0a868c0d6de6683ad8a008195e3bf6196ded71486af",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_117.jpeg",
+      "fileName": "Unmatched_Product_117.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 334510,
+      "sha256": "7c1f2f29a086d864d32c80a9a4f8e54b5e5b0840773db17a4e9808c7b6728d66",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_124.jpeg",
+      "fileName": "Unmatched_Product_124.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 352032,
+      "sha256": "ddad5c00a677557e7e367c1f294fffeba498a0432706bb186ec65158bf486bc2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_127.jpeg",
+      "fileName": "Unmatched_Product_127.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 304404,
+      "sha256": "afb9c51b85566b9e1aa3b0049cf35724371d90ae4a474ced951eca00bec11e32",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_141.jpeg",
+      "fileName": "Unmatched_Product_141.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336579,
+      "sha256": "4c5857d60eee66eb7e789d1992dc8731fbb933daec61af278ce41c01a0e97084",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_143.jpeg",
+      "fileName": "Unmatched_Product_143.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 337408,
+      "sha256": "cf08d9321117c9c765c6229038ab7a4bf2a9450f16549cadc224fbef295b8673",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_144.jpeg",
+      "fileName": "Unmatched_Product_144.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336527,
+      "sha256": "e7c9a43971f28ffcc02602f6279365fbec5aa7794f25dfedd0a22119ade77b42",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_147.jpeg",
+      "fileName": "Unmatched_Product_147.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 325124,
+      "sha256": "3b446b77daa48eedb1a91d2ec21e7ace44117b9da0eaf3d365f8195cda7ece8a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_150.jpeg",
+      "fileName": "Unmatched_Product_150.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345330,
+      "sha256": "573cd7dba9c86eee84dc679c0e17d178a25542a812f95f4dc7542233454f8a26",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_153.jpeg",
+      "fileName": "Unmatched_Product_153.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 341326,
+      "sha256": "3cdab4e8ebe2eb540f48a6787e0aca2429ee4e43433461e0ab16ee066d975edc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_154.jpeg",
+      "fileName": "Unmatched_Product_154.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 339534,
+      "sha256": "dd1b150e264e9aa48d34cf88ae575184a5d892d119676f2c5c5278cd5ea9372d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_155.jpeg",
+      "fileName": "Unmatched_Product_155.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 342268,
+      "sha256": "6bd623a35271dfab8dde32ec41d4d540b44f60f44dbdbdc2d159030ef7b58a69",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_156.jpeg",
+      "fileName": "Unmatched_Product_156.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 341758,
+      "sha256": "8aa6c1c99c3c7666543fbba89cd757d22afb980717de46f99a7d1db0e3c9164d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_157.jpeg",
+      "fileName": "Unmatched_Product_157.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336781,
+      "sha256": "ffa61450db2c5be68ca83274bbf526e80d35b4572fabd7d14adc43230c7e27ad",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_159.jpeg",
+      "fileName": "Unmatched_Product_159.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345400,
+      "sha256": "181fc707f5785c047c507417b5514eb4c43996bad6e51f84c34ba9af2c87b92b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_160.jpeg",
+      "fileName": "Unmatched_Product_160.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350165,
+      "sha256": "eb254c27c792ab5632eb1ad76e76298f268d622ea0bd2d6563509f317553c72a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_170.jpeg",
+      "fileName": "Unmatched_Product_170.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355492,
+      "sha256": "fa94b687c8c726b77b11a6ceb936438f1680535654cfba0175d0489819473201",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_187.jpeg",
+      "fileName": "Unmatched_Product_187.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 342058,
+      "sha256": "e848e1cc4ed17ccc3d01dd803e1f9116b59ea26239cff2000ee75a4a124e41fd",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_188.jpeg",
+      "fileName": "Unmatched_Product_188.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 339982,
+      "sha256": "e43a048b18f947f355cd25770a16513511eb73055f8c504a90a5628e0d43b5ea",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_189.jpeg",
+      "fileName": "Unmatched_Product_189.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348936,
+      "sha256": "fff28bd02ab1ed98b7b2127b404b5875537231e078923a1e78f5556691cf7c08",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_191.jpeg",
+      "fileName": "Unmatched_Product_191.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 315758,
+      "sha256": "894e0432dd5304c84f82605d7857825ff0f7a9d2a8ff820bb3c9607137e0b676",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_193.jpeg",
+      "fileName": "Unmatched_Product_193.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 311034,
+      "sha256": "60525274af079d4b477355c2472b591884f0dbb7b97184067e7e586a8f79302b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_194.jpeg",
+      "fileName": "Unmatched_Product_194.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336745,
+      "sha256": "c7c18d9533792e4c747761ed43d40e50def75d5b2d2b45e81b64f086fd11c596",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_195.jpeg",
+      "fileName": "Unmatched_Product_195.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332513,
+      "sha256": "26cab57dda867a97dcee68247866dbcdf6221191dd3d410236e52c8525d223d6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_197.jpeg",
+      "fileName": "Unmatched_Product_197.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 339374,
+      "sha256": "c591be25516df85c201cb3fda70e1c5b36338e8067c6bb9cde722f8c585a25cc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_198.jpeg",
+      "fileName": "Unmatched_Product_198.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 365287,
+      "sha256": "1428ac9a73f9fb29748617f9b14945d8f6ce7b5b945529fa655fe589090ec043",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_199.jpeg",
+      "fileName": "Unmatched_Product_199.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 369369,
+      "sha256": "2d4728d165c6f408dd23475396c1080e1ad7bdc35328f4eaa51c0c4e55ad040b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_201.jpeg",
+      "fileName": "Unmatched_Product_201.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 369043,
+      "sha256": "9aebb7898d22f009707a0b170ab37ad0c99f97b17c5e37bf61d1881051e20d72",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_206.jpeg",
+      "fileName": "Unmatched_Product_206.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 284111,
+      "sha256": "395ab1ded6f1a59228d6c2cb66b8ca51ba23e9ca9491a70d18723d65c443054e",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_208.jpeg",
+      "fileName": "Unmatched_Product_208.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 299980,
+      "sha256": "76107fc7dd91377764bd7164ad3a64181bcf66c95e7ce8ee38cb393b7da49c1b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_209.jpeg",
+      "fileName": "Unmatched_Product_209.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 343345,
+      "sha256": "ff0d559b53ee7ff3a199cd9fd2b7150330b8c4b320e9e05e8b4adac96b61a923",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_210.jpeg",
+      "fileName": "Unmatched_Product_210.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332334,
+      "sha256": "93c656dd551973744d55108c2e16ccc2c6002653650f40480b75452fb130ef49",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_211.jpeg",
+      "fileName": "Unmatched_Product_211.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 268415,
+      "sha256": "b96b86f3ff5b42bb64b7ae018b9633637e9139c328f54d67449040e783fc98f6",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_212.jpeg",
+      "fileName": "Unmatched_Product_212.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 308751,
+      "sha256": "faaf25b9b59eedf30cccded5815b8028ae1ef90e51c11e3626b94410f6d4e111",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_213.jpeg",
+      "fileName": "Unmatched_Product_213.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 277233,
+      "sha256": "7b7ea1c457d55ad95aaad64c89017163140b593696d597f25b84a0a4d17466c5",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_215.jpeg",
+      "fileName": "Unmatched_Product_215.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 243767,
+      "sha256": "43da553a0a468c382e2fa247e49c9a2607978832419a85923dda9b58cfc844f8",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_218.jpeg",
+      "fileName": "Unmatched_Product_218.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 288552,
+      "sha256": "7e1fbecb14ef5488c098fd7a64880bd0850baaaaeb138a7155347455d6871912",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_220.jpeg",
+      "fileName": "Unmatched_Product_220.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 290445,
+      "sha256": "fdae4f7ce04fabe03fa1c0e77e43972fcd265b2e089ed61e26cfb73c31d6f448",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_224.jpeg",
+      "fileName": "Unmatched_Product_224.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 333441,
+      "sha256": "8cd920dfe53cbcb0b1f5824b4fdda7aa0e7a701474e0d4fa346143af09d62bd0",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_225.jpeg",
+      "fileName": "Unmatched_Product_225.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 330761,
+      "sha256": "a90723a826c0ffe78124ab4d14062aa432f9610731d30dd7c8751e3cd44f62e8",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_227.jpeg",
+      "fileName": "Unmatched_Product_227.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 305486,
+      "sha256": "59b228ebce0a9c5569df6e871cc9de1e38b1baa65deb5e2c781589db5994c069",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_230.jpeg",
+      "fileName": "Unmatched_Product_230.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 279529,
+      "sha256": "756cf332e1f33b163646c41bcf5c5b93fdafc59da73e3bacece20c0c33e81798",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_232.jpeg",
+      "fileName": "Unmatched_Product_232.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 316996,
+      "sha256": "7c604a1e64a14ec50704154960b10db52fe12bc9fa5e54aa01fbb9b0edecdf5f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_248.jpeg",
+      "fileName": "Unmatched_Product_248.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 327920,
+      "sha256": "b1fa28589500b0fa54d9e9da74be564fbd08ed5a56475a941de46cebd821a745",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_251.jpeg",
+      "fileName": "Unmatched_Product_251.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 320136,
+      "sha256": "31963bcc8cafd3769b910a4d7619c91335ab729765f344c7a3032fbd12bb68db",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_255.jpeg",
+      "fileName": "Unmatched_Product_255.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 307342,
+      "sha256": "1f776f1bbcf45f88db430b837ef8f1f491a3506c2b1d99bc8bc4f6f5e27b9ac5",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_257.jpeg",
+      "fileName": "Unmatched_Product_257.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 305743,
+      "sha256": "991a7874226023c474d49b7fa6c1b196981a50ee4393117de114b01e656c58ec",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_264.jpeg",
+      "fileName": "Unmatched_Product_264.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 317137,
+      "sha256": "db3dd48d767d2737d79bf41350d0c82cee9901fafbbbd3ff8b78320821711cba",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_269.jpeg",
+      "fileName": "Unmatched_Product_269.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 342403,
+      "sha256": "e083c99bac9073b553e8e1a91aa1604407f79057fd61dd65dacaf64a69873d53",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_270.jpeg",
+      "fileName": "Unmatched_Product_270.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355186,
+      "sha256": "455da55de65344f6af6e0f147c8a01ec1d06e05f6ca19ba2b5da3007cc750b3b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_275.jpeg",
+      "fileName": "Unmatched_Product_275.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 349809,
+      "sha256": "3ed133ab0070c6d4197112e2e39a4b2152ba2457c22795f54085d6ad22a4de8c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_278.jpeg",
+      "fileName": "Unmatched_Product_278.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 350065,
+      "sha256": "7e6643ebc55083a6c90588435806bf41b76c16a8bc7abdea15a87bd4eced5a27",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_282.jpeg",
+      "fileName": "Unmatched_Product_282.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 361512,
+      "sha256": "d7d4619c92afecf15c272c90b10b678ea1dc78eb62b58a1761f2abcbc5d4a48f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_288.jpeg",
+      "fileName": "Unmatched_Product_288.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 316576,
+      "sha256": "47545b1fba69723c596733f495d6d390aaefebe4e9bebdbda890aed358725a30",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_289.jpeg",
+      "fileName": "Unmatched_Product_289.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 302440,
+      "sha256": "5e9eb7148779f69f9a90a1d72005adca331d37cb538fd077fc1b5922595b2a51",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_291.jpeg",
+      "fileName": "Unmatched_Product_291.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 256054,
+      "sha256": "09ee3345cf9ff63fb1bc6e8cde28ac28e88a0d997ad403c9e7da90f6bdfb5a30",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_292.jpeg",
+      "fileName": "Unmatched_Product_292.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 334739,
+      "sha256": "dd84af4e996ce6bc66d0f5da258c1da491805f347768d9e5c4717956e228a252",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_293.jpeg",
+      "fileName": "Unmatched_Product_293.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355800,
+      "sha256": "a264a047a7d0be578458f6f65fe96ac8a2b3950f92a404f868c41aee6fc8bf5d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_294.jpeg",
+      "fileName": "Unmatched_Product_294.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 282171,
+      "sha256": "3fcc4b123484af76a28cf49c0ecd094e32fe4f8494e65313c736921e7a3beb12",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_295.jpeg",
+      "fileName": "Unmatched_Product_295.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 294334,
+      "sha256": "fcb7a9d34e53ef90ecfe2b9ba1e9458a3dbbf407bef5122112fa18ec33cb96c2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_296.jpeg",
+      "fileName": "Unmatched_Product_296.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 262764,
+      "sha256": "b919e8a1544a103add547d9b167fe04438813d49b7f78d726e5c254fd8a0dbb9",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_297.jpeg",
+      "fileName": "Unmatched_Product_297.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 282225,
+      "sha256": "72e7145de57c88896811c7a2be5f4a04a43ea0204a2642c64856585893b24b72",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_298.jpeg",
+      "fileName": "Unmatched_Product_298.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 265280,
+      "sha256": "8d876265badd597fd56fd1811e3e10142af622a6c34889f6a53194d4760de3a9",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_299.jpeg",
+      "fileName": "Unmatched_Product_299.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 285483,
+      "sha256": "10e30a5818e66c500a7f5e3798d467d9a38b6546ab69e196e7d739528db8000f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_300.jpeg",
+      "fileName": "Unmatched_Product_300.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 312531,
+      "sha256": "a324c95fc2fee2749999a639aa8573591fae04ea9edccbaa8839ae7539a862e7",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_301.jpeg",
+      "fileName": "Unmatched_Product_301.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 271916,
+      "sha256": "f6edad3445b6dbcac00d6c0f84e35e110feeb3d9064ea2dd6aea401984f31c09",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_303.jpeg",
+      "fileName": "Unmatched_Product_303.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 298427,
+      "sha256": "36348d063e37ea3bb5026787fb743ce85b0949a1a9da2b8b45e79bdc09ae407c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_304.jpeg",
+      "fileName": "Unmatched_Product_304.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 73419,
+      "sha256": "06ea17d4332a1826a360becc28bee2d59b1cb3d038e843e88d503bdff6ddaf84",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_305.jpeg",
+      "fileName": "Unmatched_Product_305.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 163102,
+      "sha256": "8b38c35792ef19340c776b9b248533b429e661f5fd03e96c62b90bcdbdc7ec48",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_306.jpeg",
+      "fileName": "Unmatched_Product_306.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 308092,
+      "sha256": "e519d2bfd268538c158c348a56cb31203e24550e816b94864c0799eed6491235",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_313.jpeg",
+      "fileName": "Unmatched_Product_313.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 265296,
+      "sha256": "731f1dd7468982ef2ad76d4e37689d6f27a99dde72be3571dbc47d6c21accc91",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_314.jpeg",
+      "fileName": "Unmatched_Product_314.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 224318,
+      "sha256": "2e052ec365c6c74a4a9a91a9bf9b2a3f996d2b1deddbf6202217b1ed3aadff86",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_319.jpeg",
+      "fileName": "Unmatched_Product_319.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 259620,
+      "sha256": "0c7a2085e54d52a04672040a24420b1750980871534314020237fbcd3a6cd612",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_46.jpeg",
+      "fileName": "Unmatched_Product_46.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 380061,
+      "sha256": "a579a59fca537ad3ff14dc6dffca54e0dfd9ea9d7bd61cf4a2be47e82ff58c94",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_48.jpeg",
+      "fileName": "Unmatched_Product_48.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 387596,
+      "sha256": "e3811d534a0aa684d3ba85e0754ab145f47f31a19ddd58dc9ca5d82573fa76e0",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_49.jpeg",
+      "fileName": "Unmatched_Product_49.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 382551,
+      "sha256": "8f1cfc1f329f06150cf190e51fb4ec5f8707e1a3cb5be482268b80135a6b4b3e",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_50.jpeg",
+      "fileName": "Unmatched_Product_50.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 379838,
+      "sha256": "707678b22785eb510fd57d17dee26ab2bb20614136d921c0bac385ffc03a455e",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_52.jpeg",
+      "fileName": "Unmatched_Product_52.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 377844,
+      "sha256": "89c8f96a99b075ab2e7b97c7bd87c97a22c142fcf7fda4fd244de48268465614",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_53.jpeg",
+      "fileName": "Unmatched_Product_53.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 385965,
+      "sha256": "825c0e0e49961921dcd7e6234f5503e32857706bb5f4989f6919d1d13e687e4b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_54.jpeg",
+      "fileName": "Unmatched_Product_54.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 374787,
+      "sha256": "c40c48e10d186b554da2751be3b129cc9d117b74b8b2f043f771220c1f593fa1",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_57.jpeg",
+      "fileName": "Unmatched_Product_57.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 389230,
+      "sha256": "1a0c57fab04e40f56029d46253bbed836cb762fb61dc720b4825899debcfc750",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_62.jpeg",
+      "fileName": "Unmatched_Product_62.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 314736,
+      "sha256": "781b1d9c3cba8c10cd11c968d6e7e453e74ee975f2c11efdec5cb044030e011d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/Unmatched_Product_64.jpeg",
+      "fileName": "Unmatched_Product_64.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 313788,
+      "sha256": "a9ecc7cc7a37a87041ee5503af53d81cf1a2c079b271a8d19d00e2c7583fc3b2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.04.51 AM (3).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.04.51 AM (3).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 330752,
+      "sha256": "1d01b9e3b8eeb15c3a2e7c4a5367ff6678350a303f8a5f6584d8ec0b9a3d0e88",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.04.53 AM (3).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.04.53 AM (3).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 342824,
+      "sha256": "f69249029cd36044b7da197810390efa346300c23ba26b29f5806361f2c2a5e5",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.04.54 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.04.54 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 349453,
+      "sha256": "30b37ac9a73d33d5c9b72e7ed7db065b54ed890b8f39f8d3551dbef59cbcaff0",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.04.58 AM (3).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.04.58 AM (3).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 332279,
+      "sha256": "503f6e4be523513e92579aa1bdf074b10052c24c4e1a07f972f560d5110719c9",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.04.59 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.04.59 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356922,
+      "sha256": "6eac87abe376d0507b61b07151949782ce7e319a4a06c1e5097ed9ebd4f9ece7",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.00 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.00 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 381270,
+      "sha256": "4eaae4cffa0c9114794cec0ae13986e33748828261be99a87b0e0f5cc50133cb",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.01 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.01 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 381089,
+      "sha256": "4ab18a0cb22eccc7502ee43945090977718eae30c83fb7ccee03b67b9bc006fc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.03 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.03 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356159,
+      "sha256": "7e9364b36ae4faaf15cf3b5d151b2f696daaa02729fbf056d6f054b0c7883732",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.03 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.03 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 348381,
+      "sha256": "2101322468d0c6364634eb144b5843f2fb6e8adc6463f25842122b8bb076d269",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.05 AM (2).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.05 AM (2).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 336662,
+      "sha256": "299ad7ff45e3bc0dc7b00ee92784afd091367fd932eeeffe774109d1cea70936",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.06 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.06 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 351580,
+      "sha256": "57fd69f37256436e4a2cb6ec7755b7807f162de57405217cd22817b816553c8d",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.24 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.24 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368661,
+      "sha256": "f41da95f5ea3865a1052890985d708e8293dc81155cfca9d68b975e1256aa0f7",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.37 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.37 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 345008,
+      "sha256": "c8eca9cb69e608ce86b94e7d310975fbbcbfa6aeb13373563ac550f86ea47540",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.37 AM (3).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.37 AM (3).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 355422,
+      "sha256": "bf9b3d17ef2bc1259aeae8d111e6582aef257818d6ae74fee491d901e6841427",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.37 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.37 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 353090,
+      "sha256": "c9e0b4261060d0a5801727c797ca884d3f9253dd8f72cb98d3b938323dd2a197",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.39 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.39 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 283431,
+      "sha256": "b03bd1847fe9f8f5fbfb7bc9434d11c28aa7270588c3834eb12dad9a2e0d8d1c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.42 AM (2).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.42 AM (2).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 303397,
+      "sha256": "ac4472b066bd6f699e96a83126c7a33687dd56eda32e3767e433e5a93b5d22b5",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.45 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.45 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 368926,
+      "sha256": "db1e0680f03bae42bcf941d6dc3a00d315b432be47ff4b9ad0272412009fc9fc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.45 AM (2).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.45 AM (2).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 352458,
+      "sha256": "daef0b9cd21604884e0a17de1cc5882dc3e856f7117b434206731aaaa61bbd2b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.46 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.46 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 366601,
+      "sha256": "4adc9a45356158967915ac7826975a6499d2678b03f585132dd1ee7650be67bc",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.48 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.48 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 347117,
+      "sha256": "7caf57fd6d5e13097ee642357c279278af066cd150cb8e7a4462a100eb7100c8",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.50 AM (2).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.50 AM (2).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 396843,
+      "sha256": "09b8ebe52b6a2b5b0a403880790e98cb67c4dcc0e57fc5145a78f526f9894371",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.50 AM (3).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.50 AM (3).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 370875,
+      "sha256": "0b72ca395e5ed6dc02f0bf4557c4b700cb4b192aaf1a8d179c63f95a61649d3a",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.51 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.51 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 356124,
+      "sha256": "b18ed264954bcef5567c7cf09fbeafab44046239208a8945dc1c2acceb81bd61",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.52 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.52 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 423183,
+      "sha256": "0af512afdaa10130b9660d39b8ada965fb75bc122e07f7423b91075d100b8e2c",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.05.52 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.05.52 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 341051,
+      "sha256": "cdc20b7004eebbff29e693331cdb1f839470f670af3d64c3d02c4832f395aa79",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.06.15 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.06.15 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 222643,
+      "sha256": "3ce7e0eb7e9d0ad1aa24ab429d5ef24bfd04ded06072316d6061d09200e6fc1b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.06.21 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.06.21 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 201994,
+      "sha256": "2dd42d516ebefd47fac6f3fef4b352e911dbb8eb561ac7a3310580129f494a7b",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.06.21 AM (2).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.06.21 AM (2).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 210557,
+      "sha256": "7d80845d1591e824c4f108ef06652fc891206a5abe8036f03c072541d46e0233",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.06.22 AM (1).jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.06.22 AM (1).jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 258401,
+      "sha256": "3f6fda22f796d816f77c3a11dbb0b99ee184f5e1d7a179f94f15c8e803e445d2",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    },
+    {
+      "relPath": "image/WhatsApp Image 2026-10-31 at 8.06.22 AM.jpeg",
+      "fileName": "WhatsApp Image 2026-10-31 at 8.06.22 AM.jpeg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 250113,
+      "sha256": "f3cc2086252b73cff1ac2324731fe841d296186d366775a9b6519773c0f1ef8f",
+      "targetFolder": "KYORP_MEDIA/staging-unmapped"
+    }
+  ],
+  "videos": [
+    {
+      "relPath": "image/WhatsApp Video 2026-10-31 at 8.06.22 AM.mp4",
+      "fileName": "WhatsApp Video 2026-10-31 at 8.06.22 AM.mp4",
+      "mimeType": "video/mp4",
+      "sizeBytes": 5067390,
+      "sha256": "e9513551249a1fe8d468a0e2999fbdd165dd231f08d224dc2519adfc6b0c3478",
+      "targetFolder": "KYORP_MEDIA/brand-reels",
+      "reelSlot": 1
+    }
+  ],
+  "duplicateFiles": [
+    {
+      "relPath": "image/KYORP SAFFRON RADIANCE SERUM_15.jpeg",
+      "fileName": "KYORP SAFFRON RADIANCE SERUM_15.jpeg",
+      "duplicateOf": "image/KYORP SAFFRON RADIANCE SERUM_13.jpeg",
+      "sizeBytes": 285935,
+      "sha256": "4c339fc6a3730451141e4795f51e4c9d814d6a1e6555f85ab667e89304a41ad7"
+    },
+    {
+      "relPath": "image/Unmatched_Product_302.jpeg",
+      "fileName": "Unmatched_Product_302.jpeg",
+      "duplicateOf": "image/Unmatched_Product_299.jpeg",
+      "sizeBytes": 285483,
+      "sha256": "10e30a5818e66c500a7f5e3798d467d9a38b6546ab69e196e7d739528db8000f"
+    },
+    {
+      "relPath": "video .mp4",
+      "fileName": "video .mp4",
+      "duplicateOf": "image/WhatsApp Video 2026-10-31 at 8.06.22 AM.mp4",
+      "sizeBytes": 5067390,
+      "sha256": "e9513551249a1fe8d468a0e2999fbdd165dd231f08d224dc2519adfc6b0c3478"
+    }
+  ],
+  "skippedNonMedia": [
+    {
+      "relPath": "image/KYORP_429_PLUS_INSTITUTIONAL_CARE_HOSPITALITY_MASTER_V3_ALL_CONCRETE_SKUS.docx",
+      "fileName": "KYORP_429_PLUS_INSTITUTIONAL_CARE_HOSPITALITY_MASTER_V3_ALL_CONCRETE_SKUS.docx",
+      "ext": ".docx",
+      "sizeBytes": 2108782,
+      "reason": "unsupported_extension"
+    }
+  ]
+}
