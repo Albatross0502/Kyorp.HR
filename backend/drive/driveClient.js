@@ -30,6 +30,7 @@ export function createDriveClient({
   fetchImpl = globalThis.fetch,
   maxRetryAttempts = MEDIA_LIMITS.maxRetryAttempts,
   baseBackoffMs = MEDIA_LIMITS.baseBackoffMs,
+  timeoutMs = 30_000,
 } = {}) {
   if (typeof getAccessToken !== "function") {
     throw new Error("createDriveClient requires a getAccessToken() function.");
@@ -51,7 +52,25 @@ export function createDriveClient({
       const headers = new Headers(options.headers || {});
       headers.set("Authorization", `Bearer ${token}`);
 
-      const res = await fetchImpl(url, { ...options, headers });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || 30_000));
+      let res;
+      try {
+        res = await fetchImpl(url, { ...options, headers, signal: controller.signal });
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          lastError = new Error(`Google Drive API request timed out after ${timeoutMs}ms.`);
+          if (attempt < maxRetryAttempts) {
+            await sleep(baseBackoffMs * 2 ** (attempt - 1));
+            continue;
+          }
+          throw lastError;
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+
       if (res.ok) return res;
 
       if (isRetryableStatus(res.status) && attempt < maxRetryAttempts) {
@@ -320,6 +339,32 @@ export function createDriveClient({
     return (data.files || []).map((f) => ({ ...f, urls: getDriveMediaUrls(f.id) }));
   }
 
+  async function verifyRootFolder(rootFolderId) {
+    const safeId = encodeURIComponent(String(rootFolderId ?? "").trim());
+    if (!safeId) {
+      throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is required to verify Drive connectivity.");
+    }
+    const res = await authorizedFetch(
+      `${DRIVE_API_BASE}/files/${safeId}?fields=id,name,mimeType,trashed`,
+    );
+    const meta = await res.json();
+    if (meta.mimeType !== DRIVE_FOLDER_MIME) {
+      throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID does not point to a Google Drive folder.");
+    }
+    if (meta.trashed) {
+      throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID points to a trashed folder.");
+    }
+    const children = await listFolderFiles(meta.id, { pageSize: 50 });
+    return {
+      verified: true,
+      checkedAt: new Date().toISOString(),
+      rootFolderId: meta.id,
+      folderName: meta.name,
+      subfolders: children.filter((f) => f.mimeType === DRIVE_FOLDER_MIME).map((f) => f.name),
+      directChildrenCount: children.length,
+    };
+  }
+
   return {
     ensureFolder,
     ensureProductFolders,
@@ -330,5 +375,6 @@ export function createDriveClient({
     grantPublicReadPermission,
     getFileMetadata,
     listFolderFiles,
+    verifyRootFolder,
   };
 }

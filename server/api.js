@@ -1,6 +1,7 @@
-import crypto from "node:crypto";
 import express from "express";
-import { createDatabase, mapDivisionRow, mapProductRow, SHIPPING_CONFIG } from "./db.js";
+import { createDatabase } from "./db.js";
+import { createStorageAdapter } from "./storage.js";
+import { SupabaseApiError } from "./supabaseClient.js";
 import {
   cleanupExpiredRevocations,
   extractBearerToken,
@@ -27,14 +28,8 @@ import {
   validateOrderInput,
   validateProductUpdateInput,
 } from "./validators.js";
-import { createIntegrationRuntime, enqueueOutboxEvent } from "./integrations.js";
+import { createIntegrationRuntime } from "./integrations.js";
 import { verifyMetaSignature, verifyWebhookSubscription } from "../backend/whatsapp/whatsappClient.js";
-
-function generateReference(prefix) {
-  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const rand = crypto.randomBytes(3).toString("hex").toUpperCase();
-  return `${prefix}-${datePart}-${rand}`;
-}
 
 function createRateLimiter({ windowMs, max }) {
   const buckets = new Map();
@@ -59,45 +54,38 @@ function createRateLimiter({ windowMs, max }) {
   };
 }
 
-function mapOrderRow(row, items = []) {
-  return {
-    referenceId: row.reference_id,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    status: row.status,
-    submissionMode: "server_saved",
-    currencyPreference: row.currency_preference,
-    billingCurrency: row.billing_currency,
-    customer: {
-      name: row.customer_name,
-      phone: row.customer_phone,
-      email: row.customer_email,
-      address: row.customer_address,
-      notes: row.customer_notes || undefined,
-    },
-    items: items.map((item) => ({
-      productId: item.product_id,
-      sku: item.sku,
-      name: item.name,
-      quantity: item.quantity,
-      unitPriceINR: item.unit_price_inr,
-      lineTotalINR: item.line_total_inr,
-    })),
-    subtotalINR: row.subtotal_inr,
-    shippingINR: row.shipping_inr,
-    totalINR: row.total_inr,
-  };
+function handleStorageError(res, err, fallbackMessage) {
+  if (err instanceof SupabaseApiError) {
+    const status = err.status >= 400 && err.status < 600 ? err.status : 502;
+    return res.status(status).json({ error: err.message, code: err.code });
+  }
+  console.error(fallbackMessage, err?.message || err);
+  return res.status(500).json({ error: fallbackMessage });
 }
 
 export function createApiRouter(options = {}) {
+  const env = options.env ?? process.env;
   const db = options.db ?? createDatabase(options.dbPath);
+  const storageAdapter = createStorageAdapter({
+    db,
+    env,
+    fetchImpl: options.fetchImpl,
+    allowInsecureHttp: options.allowInsecureHttp === true,
+  });
+  const store = storageAdapter.storage;
   const router = express.Router();
 
   const publicWriteLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
   const authLimiter = createRateLimiter({ windowMs: 60_000, max: 15 });
   const lookupLimiter = createRateLimiter({ windowMs: 60_000, max: 20 });
   const adminGuard = requireAdmin(db);
-  const integrations = createIntegrationRuntime(db);
+  const integrations = createIntegrationRuntime(db, {
+    storageAdapter,
+    env,
+    fetchImpl: options.driveFetchImpl ?? options.sheetsFetchImpl ?? options.fetchImpl,
+    whatsAppFetchImpl: options.whatsAppFetchImpl ?? options.fetchImpl,
+    allowInsecureHttp: options.allowInsecureHttp === true,
+  });
 
   // Strict JSON body limit and headers for API endpoints (capture rawBody for webhook HMAC check)
   router.use(
@@ -117,25 +105,37 @@ export function createApiRouter(options = {}) {
   });
 
   // Health check
-  router.get("/health", (_req, res) => {
-    const counts = db.prepare("SELECT COUNT(*) AS count FROM products").get();
-    res.json({
-      ok: true,
-      phase: 2,
-      storage: "sqlite",
-      catalogCount: counts?.count ?? 0,
-      timestamp: new Date().toISOString(),
-    });
+  router.get("/health", async (_req, res) => {
+    try {
+      const catalogCount = await store.getCatalogCount();
+      return res.json({
+        ok: true,
+        phase: 3,
+        storage: storageAdapter.meta.activeStorageBackend,
+        requestedStorage: storageAdapter.meta.requestedBackend,
+        ...(storageAdapter.meta.fallbackReason
+          ? { storageNotice: storageAdapter.meta.fallbackReason }
+          : {}),
+        catalogCount,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to read catalog health status.");
+    }
   });
 
   // ---------------- CATALOG (READ-ONLY PUBLIC) ----------------
 
-  router.get("/catalog/divisions", (_req, res) => {
-    const rows = db.prepare("SELECT * FROM divisions ORDER BY num ASC").all();
-    res.json({ ok: true, divisions: rows.map(mapDivisionRow) });
+  router.get("/catalog/divisions", async (_req, res) => {
+    try {
+      const divisions = await store.getDivisions();
+      return res.json({ ok: true, divisions });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load divisions.");
+    }
   });
 
-  router.get("/catalog/products", (req, res) => {
+  router.get("/catalog/products", async (req, res) => {
     const division = typeof req.query.division === "string" ? req.query.division.trim() : "";
     const type = typeof req.query.type === "string" ? req.query.type.trim().toLowerCase() : "";
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
@@ -147,200 +147,72 @@ export function createApiRouter(options = {}) {
     const limit = Number.isFinite(limitParsed) ? Math.min(100, Math.max(1, limitParsed)) : 50;
     const offset = Number.isFinite(offsetParsed) ? Math.max(0, offsetParsed) : 0;
 
-    const where = [];
-    const params = [];
-
-    if (division && division !== "all") {
-      where.push("division_id = ?");
-      params.push(division);
+    try {
+      const result = await store.queryProducts({ division, type, q, sort, limit, offset });
+      return res.json({
+        ok: true,
+        total: result.total,
+        limit,
+        offset,
+        products: result.products,
+      });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to query products.");
     }
-    if (type && type !== "all") {
-      where.push("LOWER(type) = ?");
-      params.push(type);
-    }
-    if (q) {
-      const pattern = `%${q.toLowerCase()}%`;
-      where.push("(LOWER(sku) LIKE ? OR LOWER(name) LIKE ? OR LOWER(formulation) LIKE ? OR LOWER(division_name) LIKE ? OR LOWER(type) LIKE ?)");
-      params.push(pattern, pattern, pattern, pattern, pattern);
-    }
-
-    const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-    const orderSql =
-      sort === "name"
-        ? "ORDER BY name ASC, sku_num ASC"
-        : sort === "price-asc"
-          ? "ORDER BY price_inr ASC, sku_num ASC"
-          : sort === "price-desc"
-            ? "ORDER BY price_inr DESC, sku_num ASC"
-            : "ORDER BY sku_num ASC";
-
-    const totalRow = db.prepare(`SELECT COUNT(*) AS count FROM products ${whereSql}`).get(...params);
-    const rows = db
-      .prepare(`SELECT * FROM products ${whereSql} ${orderSql} LIMIT ? OFFSET ?`)
-      .all(...params, limit, offset);
-
-    res.json({
-      ok: true,
-      total: totalRow?.count ?? 0,
-      limit,
-      offset,
-      products: rows.map(mapProductRow),
-    });
   });
 
-  router.get("/catalog/live-summary", (_req, res) => {
-    const rows = db.prepare("SELECT sku, status, price_inr FROM products ORDER BY sku_num ASC").all();
-    res.json({
-      ok: true,
-      items: rows.map((r) => ({
-        sku: r.sku,
-        status: r.status,
-        priceINR: r.price_inr,
-      })),
-    });
+  router.get("/catalog/live-summary", async (_req, res) => {
+    try {
+      const items = await store.getLiveSummary();
+      return res.json({ ok: true, items });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load catalog live summary.");
+    }
   });
 
-  router.get("/catalog/products/:sku", (req, res) => {
+  router.get("/catalog/products/:sku", async (req, res) => {
     const sku = String(req.params.sku || "").trim();
     if (!isValidSku(sku)) {
       return res.status(400).json({ error: "Invalid SKU format. Expected 3 digits." });
     }
-    const row = db.prepare("SELECT * FROM products WHERE sku = ?").get(sku);
-    if (!row) {
-      return res.status(404).json({ error: "Product not found." });
+    try {
+      const product = await store.getProductBySku(sku);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found." });
+      }
+      return res.json({ ok: true, product });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load product.");
     }
-    return res.json({ ok: true, product: mapProductRow(row) });
   });
 
   // ---------------- ORDERS (SERVER-AUTHORITATIVE PRICING) ----------------
 
-  router.post("/orders", publicWriteLimiter, (req, res) => {
+  router.post("/orders", publicWriteLimiter, async (req, res) => {
     const validation = validateOrderInput(req.body);
     if (!validation.valid) {
       return res.status(400).json({ error: "Please check your order details.", errors: validation.errors });
     }
 
-    const { customer, items, currencyPreference } = validation.data;
-    const findProduct = db.prepare("SELECT * FROM products WHERE sku = ?");
-
-    const authoritativeItems = [];
-    for (const item of items) {
-      const prod = findProduct.get(item.sku);
-      if (!prod) {
-        return res.status(400).json({ error: `Unknown SKU in order: ${item.sku}.` });
+    try {
+      const result = await store.createOrder(validation.data);
+      if (!result.ok) {
+        return res.status(result.status || 400).json({ error: result.error });
       }
-      if (prod.status !== "live" || prod.price_inr <= 0) {
-        return res.status(400).json({ error: `${prod.name} (SKU ${prod.sku}) is in development and cannot be ordered yet.` });
-      }
-      const lineTotalINR = prod.price_inr * item.quantity;
-      authoritativeItems.push({
-        productId: prod.id,
-        sku: prod.sku,
-        name: prod.name,
-        quantity: item.quantity,
-        unitPriceINR: prod.price_inr,
-        lineTotalINR,
+      await integrations.notifyOrderCreated(result.data);
+      return res.status(201).json({
+        ok: true,
+        mode: "server_saved",
+        notice: "Order request saved to the KYORP database. Payment collection and courier dispatch are handled separately.",
+        data: result.data,
       });
-    }
-
-    const subtotalINR = authoritativeItems.reduce((sum, x) => sum + x.lineTotalINR, 0);
-    const shippingINR = subtotalINR >= SHIPPING_CONFIG.thresholdINR ? 0 : SHIPPING_CONFIG.flatShippingINR;
-    const totalINR = subtotalINR + shippingINR;
-
-    const referenceId = generateReference("KY-ORD");
-    const nowIso = new Date().toISOString();
-
-    db.exec("BEGIN");
-    try {
-      db.prepare(`
-        INSERT INTO orders (
-          reference_id, created_at, updated_at, status,
-          currency_preference, billing_currency,
-          customer_name, customer_phone, customer_email, customer_email_norm, customer_address, customer_notes,
-          subtotal_inr, shipping_inr, total_inr
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        referenceId,
-        nowIso,
-        nowIso,
-        "pending",
-        currencyPreference,
-        "INR",
-        customer.name,
-        customer.phone,
-        customer.email,
-        customer.email.toLowerCase(),
-        customer.address,
-        customer.notes ?? null,
-        subtotalINR,
-        shippingINR,
-        totalINR,
-      );
-
-      const insertItem = db.prepare(`
-        INSERT INTO order_items (order_reference_id, product_id, sku, name, quantity, unit_price_inr, line_total_inr)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `);
-      for (const item of authoritativeItems) {
-        insertItem.run(
-          referenceId,
-          item.productId,
-          item.sku,
-          item.name,
-          item.quantity,
-          item.unitPriceINR,
-          item.lineTotalINR,
-        );
-      }
-      db.exec("COMMIT");
     } catch (err) {
-      db.exec("ROLLBACK");
-      console.error("Failed to save order:", err?.message || err);
-      return res.status(500).json({ error: "Unable to save order request right now. Please try again." });
+      return handleStorageError(res, err, "Unable to save order request right now. Please try again.");
     }
-
-    const orderPayload = {
-      referenceId,
-      createdAt: nowIso,
-      status: "pending",
-      submissionMode: "server_saved",
-      currencyPreference,
-      billingCurrency: "INR",
-      customer,
-      items: authoritativeItems,
-      subtotalINR,
-      shippingINR,
-      totalINR,
-    };
-
-    try {
-      enqueueOutboxEvent(db, { entityType: "order", referenceId, payload: orderPayload });
-    } catch (err) {
-      console.error("Outbox enqueue error (order):", err?.message || err);
-    }
-
-    return res.status(201).json({
-      ok: true,
-      mode: "server_saved",
-      notice: "Order request saved to the KYORP database. Payment collection and courier dispatch are handled separately.",
-      data: {
-        referenceId,
-        createdAt: nowIso,
-        status: "pending",
-        submissionMode: "server_saved",
-        currencyPreference,
-        billingCurrency: "INR",
-        customer,
-        items: authoritativeItems,
-        subtotalINR,
-        shippingINR,
-        totalINR,
-      },
-    });
   });
 
   // Customer self-lookup requires matching referenceId + email (prevents enumeration)
-  router.get("/orders/:referenceId", lookupLimiter, (req, res) => {
+  router.get("/orders/:referenceId", lookupLimiter, async (req, res) => {
     const referenceId = String(req.params.referenceId || "").trim().toUpperCase();
     const email = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
 
@@ -348,166 +220,86 @@ export function createApiRouter(options = {}) {
       return res.status(400).json({ error: "Valid order reference and matching email address are required." });
     }
 
-    const row = db
-      .prepare("SELECT * FROM orders WHERE reference_id = ? AND customer_email_norm = ?")
-      .get(referenceId, email);
-    if (!row) {
-      return res.status(404).json({ error: "No matching order found for that reference and email." });
+    try {
+      const order = await store.lookupOrder(referenceId, email);
+      if (!order) {
+        return res.status(404).json({ error: "No matching order found for that reference and email." });
+      }
+      return res.json({ ok: true, data: order });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to look up order right now.");
     }
-
-    const items = db
-      .prepare("SELECT * FROM order_items WHERE order_reference_id = ? ORDER BY id ASC")
-      .all(referenceId);
-    return res.json({ ok: true, data: mapOrderRow(row, items) });
   });
 
   // ---------------- ENQUIRIES & NEWSLETTER ----------------
 
-  router.post("/enquiries/institutional", publicWriteLimiter, (req, res) => {
+  router.post("/enquiries/institutional", publicWriteLimiter, async (req, res) => {
     const validation = validateInstitutionalInput(req.body);
     if (!validation.valid) {
       return res.status(400).json({ error: "Please check your institutional enquiry fields.", errors: validation.errors });
     }
 
-    const d = validation.data;
-    const referenceId = generateReference("KY-INST");
-    const nowIso = new Date().toISOString();
-
-    db.prepare(`
-      INSERT INTO institutional_enquiries (
-        reference_id, created_at, updated_at, status,
-        organisation_name, organisation_type, contact_person, email, phone, monthly_volume, requirements
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      referenceId,
-      nowIso,
-      nowIso,
-      "new",
-      d.organisationName,
-      d.organisationType,
-      d.contactPerson,
-      d.email,
-      d.phone,
-      d.monthlyVolume,
-      d.requirements,
-    );
-
     try {
-      enqueueOutboxEvent(db, {
-        entityType: "institutional",
-        referenceId,
-        payload: { referenceId, createdAt: nowIso, status: "new", ...d },
+      const data = await store.createInstitutionalEnquiry(validation.data);
+      await integrations.notifyEnquiryCreated("institutional", data);
+      return res.status(201).json({
+        ok: true,
+        mode: "server_saved",
+        notice: "Institutional enquiry saved to the KYORP database for B2B review.",
+        data,
       });
     } catch (err) {
-      console.error("Outbox enqueue error (institutional):", err?.message || err);
+      return handleStorageError(res, err, "Unable to save institutional enquiry right now.");
     }
-
-    return res.status(201).json({
-      ok: true,
-      mode: "server_saved",
-      notice: "Institutional enquiry saved to the KYORP database for B2B review.",
-      data: {
-        referenceId,
-        createdAt: nowIso,
-        status: "new",
-        submissionMode: "server_saved",
-        ...d,
-      },
-    });
   });
 
-  router.post("/enquiries/contact", publicWriteLimiter, (req, res) => {
+  router.post("/enquiries/contact", publicWriteLimiter, async (req, res) => {
     const validation = validateContactInput(req.body);
     if (!validation.valid) {
       return res.status(400).json({ error: "Please check your message fields.", errors: validation.errors });
     }
 
-    const d = validation.data;
-    const referenceId = generateReference("KY-MSG");
-    const nowIso = new Date().toISOString();
-
-    db.prepare(`
-      INSERT INTO contact_enquiries (
-        reference_id, created_at, updated_at, status,
-        name, email, phone, topic, message
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(referenceId, nowIso, nowIso, "new", d.name, d.email, d.phone, d.topic, d.message);
-
     try {
-      enqueueOutboxEvent(db, {
-        entityType: "contact",
-        referenceId,
-        payload: { referenceId, createdAt: nowIso, status: "new", ...d },
+      const data = await store.createContactEnquiry(validation.data);
+      await integrations.notifyEnquiryCreated("contact", data);
+      return res.status(201).json({
+        ok: true,
+        mode: "server_saved",
+        notice: "Message saved to the KYORP database for concierge follow-up.",
+        data,
       });
     } catch (err) {
-      console.error("Outbox enqueue error (contact):", err?.message || err);
+      return handleStorageError(res, err, "Unable to save message right now.");
     }
-
-    return res.status(201).json({
-      ok: true,
-      mode: "server_saved",
-      notice: "Message saved to the KYORP database for concierge follow-up.",
-      data: {
-        referenceId,
-        createdAt: nowIso,
-        status: "new",
-        submissionMode: "server_saved",
-        ...d,
-      },
-    });
   });
 
-  router.post("/newsletter", publicWriteLimiter, (req, res) => {
+  router.post("/newsletter", publicWriteLimiter, async (req, res) => {
     const validation = validateNewsletterInput(req.body);
     if (!validation.valid) {
       return res.status(400).json({ error: "Please enter a valid email address.", errors: validation.errors });
     }
 
-    const email = validation.data.email;
-    const emailNorm = email.toLowerCase();
-    const nowIso = new Date().toISOString();
-
-    db.prepare(`
-      INSERT INTO newsletter_subscribers (email_norm, email, created_at, status)
-      VALUES (?, ?, ?, 'active')
-      ON CONFLICT(email_norm) DO UPDATE SET status = 'active'
-    `).run(emailNorm, email, nowIso);
-
     try {
-      enqueueOutboxEvent(db, {
-        entityType: "newsletter",
-        referenceId: `KY-SUB-${nowIso.slice(0, 10).replace(/-/g, "")}-${crypto.createHash("sha256").update(emailNorm).digest("hex").slice(0, 6).toUpperCase()}`,
-        payload: {
-          referenceId: `KY-SUB-${nowIso.slice(0, 10).replace(/-/g, "")}-${crypto.createHash("sha256").update(emailNorm).digest("hex").slice(0, 6).toUpperCase()}`,
-          email,
-          status: "active",
-          createdAt: nowIso,
-        },
+      const data = await store.upsertNewsletterSubscriber(validation.data.email);
+      return res.status(201).json({
+        ok: true,
+        mode: "server_saved",
+        notice: "Subscribed to the KYORP Formulation Bulletin.",
+        data,
       });
     } catch (err) {
-      console.error("Outbox enqueue error (newsletter):", err?.message || err);
+      return handleStorageError(res, err, "Unable to subscribe right now.");
     }
-
-    return res.status(201).json({
-      ok: true,
-      mode: "server_saved",
-      notice: "Subscribed to the KYORP Formulation Bulletin.",
-      data: {
-        email,
-        createdAt: nowIso,
-        submissionMode: "server_saved",
-      },
-    });
   });
 
-  // ---------------- AUTHENTICATION (PHASE 3 ADMIN FOUNDATION) ----------------
+  // ---------------- AUTHENTICATION (LOCAL FALLBACK + ENV PASSCODE) ----------------
 
   router.get("/auth/status", (_req, res) => {
-    res.json({ ok: true, ...getAuthStatus(db) });
+    res.json({ ok: true, ...getAuthStatus(db, env) });
   });
 
   router.post("/auth/admin/claim", authLimiter, (req, res) => {
-    const status = getAuthStatus(db);
+    const status = getAuthStatus(db, env);
     if (!status.claimAllowed) {
       return res.status(409).json({ error: "Admin account is already configured." });
     }
@@ -544,7 +336,7 @@ export function createApiRouter(options = {}) {
       return res.status(400).json({ error: "Invalid credentials.", errors: validation.errors });
     }
 
-    const result = verifyAdminLogin(db, validation.data);
+    const result = verifyAdminLogin(db, validation.data, env);
     if (!result.ok) {
       return res.status(401).json({ error: result.error });
     }
@@ -579,150 +371,113 @@ export function createApiRouter(options = {}) {
     res.json({ ok: true });
   });
 
-  // ---------------- PROTECTED ADMIN API (READY FOR PHASE 3 UI) ----------------
+  // ---------------- PROTECTED ADMIN API ----------------
 
-  router.get("/admin/overview", adminGuard, (_req, res) => {
-    const orders = db.prepare("SELECT COUNT(*) AS count, COALESCE(SUM(total_inr), 0) AS volume FROM orders").get();
-    const pendingOrders = db.prepare("SELECT COUNT(*) AS count FROM orders WHERE status = 'pending'").get();
-    const inst = db.prepare("SELECT COUNT(*) AS count FROM institutional_enquiries").get();
-    const contact = db.prepare("SELECT COUNT(*) AS count FROM contact_enquiries").get();
-    const newsletter = db.prepare("SELECT COUNT(*) AS count FROM newsletter_subscribers WHERE status = 'active'").get();
-    const catalog = db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'live' THEN 1 ELSE 0 END) AS live FROM products").get();
-
-    res.json({
-      ok: true,
-      metrics: {
-        orders: orders?.count ?? 0,
-        pendingOrders: pendingOrders?.count ?? 0,
-        orderVolumeINR: orders?.volume ?? 0,
-        institutionalEnquiries: inst?.count ?? 0,
-        contactEnquiries: contact?.count ?? 0,
-        newsletterSubscribers: newsletter?.count ?? 0,
-        catalogTotal: catalog?.total ?? 0,
-        liveSkus: catalog?.live ?? 0,
-      },
-    });
+  router.get("/admin/overview", adminGuard, async (_req, res) => {
+    try {
+      const metrics = await store.getAdminOverview();
+      return res.json({ ok: true, metrics });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load overview metrics.");
+    }
   });
 
-  router.get("/admin/orders", adminGuard, (req, res) => {
+  router.get("/admin/orders", adminGuard, async (req, res) => {
     const limitParsed = Number.parseInt(String(req.query.limit ?? "50"), 10);
     const limit = Number.isFinite(limitParsed) ? Math.min(100, Math.max(1, limitParsed)) : 50;
-    const rows = db.prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT ?").all(limit);
-    const findItems = db.prepare("SELECT * FROM order_items WHERE order_reference_id = ? ORDER BY id ASC");
-    res.json({
-      ok: true,
-      orders: rows.map((r) => mapOrderRow(r, findItems.all(r.reference_id))),
-    });
+    try {
+      const orders = await store.listOrders(limit);
+      return res.json({ ok: true, orders });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load orders.");
+    }
   });
 
-  router.patch("/admin/orders/:referenceId/status", adminGuard, (req, res) => {
+  router.patch("/admin/orders/:referenceId/status", adminGuard, async (req, res) => {
     const referenceId = String(req.params.referenceId || "").trim().toUpperCase();
     const status = typeof req.body?.status === "string" ? req.body.status.trim() : "";
     if (!isValidReferenceId(referenceId) || !ORDER_STATUSES.has(status)) {
       return res.status(400).json({ error: "Invalid order reference or status value." });
     }
-    const nowIso = new Date().toISOString();
-    const info = db
-      .prepare("UPDATE orders SET status = ?, updated_at = ? WHERE reference_id = ?")
-      .run(status, nowIso, referenceId);
-    if (info.changes === 0) {
-      return res.status(404).json({ error: "Order not found." });
-    }
     try {
-      enqueueOutboxEvent(db, {
-        entityType: "order_status",
-        referenceId,
-        payload: { referenceId, status, updatedAt: nowIso },
-      });
+      const updated = await store.updateOrderStatus(referenceId, status);
+      if (!updated) {
+        return res.status(404).json({ error: "Order not found." });
+      }
+      if (status !== "pending") {
+        const fullOrder = await store.getOrderByReferenceId(referenceId);
+        if (fullOrder) {
+          await integrations.notifyOrderStatusUpdated({ ...fullOrder, status });
+        }
+      }
+      return res.json({ ok: true, ...updated });
     } catch (err) {
-      console.error("Outbox enqueue error (order_status):", err?.message || err);
+      return handleStorageError(res, err, "Unable to update order status.");
     }
-    return res.json({ ok: true, referenceId, status, updatedAt: nowIso });
   });
 
-  router.get("/admin/enquiries/institutional", adminGuard, (_req, res) => {
-    const rows = db.prepare("SELECT * FROM institutional_enquiries ORDER BY created_at DESC LIMIT 100").all();
-    res.json({
-      ok: true,
-      enquiries: rows.map((r) => ({
-        referenceId: r.reference_id,
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
-        status: r.status,
-        organisationName: r.organisation_name,
-        organisationType: r.organisation_type,
-        contactPerson: r.contact_person,
-        email: r.email,
-        phone: r.phone,
-        monthlyVolume: r.monthly_volume,
-        requirements: r.requirements,
-      })),
-    });
+  router.get("/admin/enquiries/institutional", adminGuard, async (_req, res) => {
+    try {
+      const enquiries = await store.listInstitutionalEnquiries();
+      return res.json({ ok: true, enquiries });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load institutional enquiries.");
+    }
   });
 
-  router.patch("/admin/enquiries/institutional/:referenceId/status", adminGuard, (req, res) => {
+  router.patch("/admin/enquiries/institutional/:referenceId/status", adminGuard, async (req, res) => {
     const referenceId = String(req.params.referenceId || "").trim().toUpperCase();
     const status = typeof req.body?.status === "string" ? req.body.status.trim() : "";
     if (!isValidReferenceId(referenceId) || !INSTITUTIONAL_STATUSES.has(status)) {
       return res.status(400).json({ error: "Invalid enquiry reference or status value." });
     }
-    const nowIso = new Date().toISOString();
-    const info = db
-      .prepare("UPDATE institutional_enquiries SET status = ?, updated_at = ? WHERE reference_id = ?")
-      .run(status, nowIso, referenceId);
-    if (info.changes === 0) {
-      return res.status(404).json({ error: "Enquiry not found." });
+    try {
+      const updated = await store.updateInstitutionalStatus(referenceId, status);
+      if (!updated) {
+        return res.status(404).json({ error: "Enquiry not found." });
+      }
+      return res.json({ ok: true, ...updated });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to update enquiry status.");
     }
-    return res.json({ ok: true, referenceId, status, updatedAt: nowIso });
   });
 
-  router.get("/admin/enquiries/contact", adminGuard, (_req, res) => {
-    const rows = db.prepare("SELECT * FROM contact_enquiries ORDER BY created_at DESC LIMIT 100").all();
-    res.json({
-      ok: true,
-      enquiries: rows.map((r) => ({
-        referenceId: r.reference_id,
-        createdAt: r.created_at,
-        updatedAt: r.updated_at,
-        status: r.status,
-        name: r.name,
-        email: r.email,
-        phone: r.phone,
-        topic: r.topic,
-        message: r.message,
-      })),
-    });
+  router.get("/admin/enquiries/contact", adminGuard, async (_req, res) => {
+    try {
+      const enquiries = await store.listContactEnquiries();
+      return res.json({ ok: true, enquiries });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load contact enquiries.");
+    }
   });
 
-  router.patch("/admin/enquiries/contact/:referenceId/status", adminGuard, (req, res) => {
+  router.patch("/admin/enquiries/contact/:referenceId/status", adminGuard, async (req, res) => {
     const referenceId = String(req.params.referenceId || "").trim().toUpperCase();
     const status = typeof req.body?.status === "string" ? req.body.status.trim() : "";
     if (!isValidReferenceId(referenceId) || !CONTACT_STATUSES.has(status)) {
       return res.status(400).json({ error: "Invalid enquiry reference or status value." });
     }
-    const nowIso = new Date().toISOString();
-    const info = db
-      .prepare("UPDATE contact_enquiries SET status = ?, updated_at = ? WHERE reference_id = ?")
-      .run(status, nowIso, referenceId);
-    if (info.changes === 0) {
-      return res.status(404).json({ error: "Enquiry not found." });
+    try {
+      const updated = await store.updateContactStatus(referenceId, status);
+      if (!updated) {
+        return res.status(404).json({ error: "Enquiry not found." });
+      }
+      return res.json({ ok: true, ...updated });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to update enquiry status.");
     }
-    return res.json({ ok: true, referenceId, status, updatedAt: nowIso });
   });
 
-  router.get("/admin/newsletter", adminGuard, (_req, res) => {
-    const rows = db.prepare("SELECT email, created_at, status FROM newsletter_subscribers ORDER BY created_at DESC LIMIT 200").all();
-    res.json({
-      ok: true,
-      subscribers: rows.map((r) => ({
-        email: r.email,
-        createdAt: r.created_at,
-        status: r.status,
-      })),
-    });
+  router.get("/admin/newsletter", adminGuard, async (_req, res) => {
+    try {
+      const subscribers = await store.listNewsletterSubscribers();
+      return res.json({ ok: true, subscribers });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load newsletter subscribers.");
+    }
   });
 
-  router.get("/admin/products", adminGuard, (req, res) => {
+  router.get("/admin/products", adminGuard, async (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 80) : "";
     const division = typeof req.query.division === "string" ? req.query.division.trim() : "";
     const limitParsed = Number.parseInt(String(req.query.limit ?? "50"), 10);
@@ -730,38 +485,22 @@ export function createApiRouter(options = {}) {
     const limit = Number.isFinite(limitParsed) ? Math.min(100, Math.max(1, limitParsed)) : 50;
     const offset = Number.isFinite(offsetParsed) ? Math.max(0, offsetParsed) : 0;
 
-    const where = [];
-    const params = [];
-    if (division && division !== "all") {
-      where.push("division_id = ?");
-      params.push(division);
+    try {
+      const result = await store.listAdminProducts({ q, division, limit, offset });
+      return res.json({
+        ok: true,
+        total: result.total,
+        products: result.products,
+      });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load products.");
     }
-    if (q) {
-      const pattern = `%${q.toLowerCase()}%`;
-      where.push("(LOWER(sku) LIKE ? OR LOWER(name) LIKE ? OR LOWER(division_name) LIKE ? OR LOWER(type) LIKE ?)");
-      params.push(pattern, pattern, pattern, pattern);
-    }
-    const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-    const totalRow = db.prepare(`SELECT COUNT(*) AS count FROM products ${whereSql}`).get(...params);
-    const rows = db
-      .prepare(`SELECT * FROM products ${whereSql} ORDER BY sku_num ASC LIMIT ? OFFSET ?`)
-      .all(...params, limit, offset);
-
-    res.json({
-      ok: true,
-      total: totalRow?.count ?? 0,
-      products: rows.map(mapProductRow),
-    });
   });
 
-  router.patch("/admin/products/:sku", adminGuard, (req, res) => {
+  router.patch("/admin/products/:sku", adminGuard, async (req, res) => {
     const sku = String(req.params.sku || "").trim();
     if (!isValidSku(sku)) {
       return res.status(400).json({ error: "Invalid SKU format. Expected 3 digits." });
-    }
-    const existing = db.prepare("SELECT * FROM products WHERE sku = ?").get(sku);
-    if (!existing) {
-      return res.status(404).json({ error: "Product not found." });
     }
 
     const validation = validateProductUpdateInput(req.body);
@@ -769,21 +508,45 @@ export function createApiRouter(options = {}) {
       return res.status(400).json({ error: "Invalid product update values.", errors: validation.errors });
     }
 
-    const nextStatus = validation.data.status ?? existing.status;
-    const nextPrice = validation.data.priceINR ?? existing.price_inr;
-    if (nextStatus === "live" && nextPrice <= 0) {
-      return res.status(400).json({ error: "Active ('live') formulations must have a price greater than 0 INR." });
+    try {
+      const result = await store.updateProduct(sku, validation.data);
+      if (!result.ok) {
+        return res.status(result.status || 400).json({ error: result.error });
+      }
+      return res.json({ ok: true, product: result.product });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to update product.");
     }
-
-    db.prepare("UPDATE products SET status = ?, price_inr = ? WHERE sku = ?").run(nextStatus, nextPrice, sku);
-    const updated = db.prepare("SELECT * FROM products WHERE sku = ?").get(sku);
-    return res.json({ ok: true, product: mapProductRow(updated) });
   });
 
   // ---------------- PART 3: INTEGRATIONS & WEBHOOKS ----------------
 
-  router.get("/admin/integrations/status", adminGuard, (_req, res) => {
-    res.json({ ok: true, integrations: integrations.getStatus() });
+  router.get("/admin/integrations/status", adminGuard, async (_req, res) => {
+    try {
+      const status = await integrations.getStatus();
+      return res.json({ ok: true, integrations: status });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load integration status.");
+    }
+  });
+
+  router.post("/admin/integrations/supabase/verify", adminGuard, async (_req, res) => {
+    if (!storageAdapter.supabaseClient) {
+      return res.status(503).json({
+        error: "External Supabase credentials are not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server.",
+        code: "SUPABASE_UNCONFIGURED",
+      });
+    }
+    try {
+      const report = await storageAdapter.supabaseClient.verifySchema();
+      return res.json({
+        ok: true,
+        activeStorageBackend: storageAdapter.meta.activeStorageBackend,
+        ...report,
+      });
+    } catch (err) {
+      return handleStorageError(res, err, "Supabase schema verification failed.");
+    }
   });
 
   router.get("/admin/integrations/drive/manifest", adminGuard, (_req, res) => {
@@ -792,6 +555,88 @@ export function createApiRouter(options = {}) {
       return res.status(404).json({ error: "Drive media manifest has not been generated yet." });
     }
     return res.json({ ok: true, manifest });
+  });
+
+  router.get("/admin/integrations/drive/unmapped", adminGuard, (req, res) => {
+    const category = typeof req.query.category === "string" ? req.query.category.trim().toLowerCase() : "all";
+    const limitParsed = Number.parseInt(String(req.query.limit ?? "50"), 10);
+    const offsetParsed = Number.parseInt(String(req.query.offset ?? "0"), 10);
+    try {
+      const review = integrations.loadDriveUnmappedReview({
+        category,
+        limit: Number.isFinite(limitParsed) ? limitParsed : 50,
+        offset: Number.isFinite(offsetParsed) ? offsetParsed : 0,
+      });
+      if (!review) {
+        return res.status(404).json({ error: "Drive media manifest has not been generated yet." });
+      }
+      return res.json({ ok: true, ...review });
+    } catch (err) {
+      console.error("Drive unmapped review error:", err?.message || err);
+      return res.status(500).json({ error: "Unable to load unmapped Drive media list." });
+    }
+  });
+
+  router.get("/admin/integrations/drive/seed-preview", adminGuard, (_req, res) => {
+    try {
+      const preview = integrations.getDriveSeedPreview();
+      if (!preview) {
+        return res.status(404).json({ error: "Drive media manifest has not been generated yet." });
+      }
+      return res.json({ ok: true, ...preview });
+    } catch (err) {
+      console.error("Drive seed preview error:", err?.message || err);
+      return res.status(500).json({ error: "Unable to generate Drive SQL seed preview." });
+    }
+  });
+
+  router.post("/admin/integrations/drive/verify", adminGuard, async (_req, res) => {
+    if (!integrations.driveConfigured || !integrations.driveClient || !integrations.driveRootFolderId) {
+      return res.status(503).json({
+        error: "Google Drive is not fully configured. Set both GOOGLE_DRIVE_ROOT_FOLDER_ID and GOOGLE_DRIVE_ACCESS_TOKEN on the server.",
+        code: "DRIVE_UNCONFIGURED",
+      });
+    }
+    try {
+      const report = await integrations.driveClient.verifyRootFolder(integrations.driveRootFolderId);
+      return res.json({ ok: true, ...report });
+    } catch (err) {
+      console.error("Drive folder verification failed:", err?.message || err);
+      return res.status(502).json({
+        error: err?.message || "Google Drive folder verification failed.",
+        code: "DRIVE_VERIFY_FAILED",
+      });
+    }
+  });
+
+  router.get("/admin/integrations/sheets/outbox", adminGuard, async (req, res) => {
+    const limitParsed = Number.parseInt(String(req.query.limit ?? "30"), 10);
+    const limit = Number.isFinite(limitParsed) ? Math.min(100, Math.max(1, limitParsed)) : 30;
+    try {
+      const events = await store.listOutboxEvents(limit);
+      return res.json({ ok: true, events });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load Google Sheets outbox events.");
+    }
+  });
+
+  router.post("/admin/integrations/sheets/verify", adminGuard, async (_req, res) => {
+    if (!integrations.sheetsConfigured || !integrations.sheetsWorker) {
+      return res.status(503).json({
+        error: "Google Sheets webhook is not configured. Set GOOGLE_APPS_SCRIPT_WEBHOOK_URL and GOOGLE_APPS_SCRIPT_SHARED_SECRET on the server.",
+        code: "SHEETS_UNCONFIGURED",
+      });
+    }
+    try {
+      const report = await integrations.sheetsWorker.pingWebhook();
+      return res.json({ ok: true, ...report });
+    } catch (err) {
+      console.error("Sheets webhook verification failed:", err?.message || err);
+      return res.status(502).json({
+        error: err?.message || "Google Sheets webhook verification failed.",
+        code: "SHEETS_VERIFY_FAILED",
+      });
+    }
   });
 
   router.post("/admin/integrations/sheets/sync", adminGuard, async (_req, res) => {
@@ -810,16 +655,116 @@ export function createApiRouter(options = {}) {
     }
   });
 
-  router.get("/admin/integrations/notifications", adminGuard, (_req, res) => {
-    const rows = db
-      .prepare("SELECT * FROM notification_log_entries ORDER BY id DESC LIMIT 50")
-      .all();
-    res.json({ ok: true, notifications: rows });
+  router.post("/admin/integrations/sheets/replay/:eventId", adminGuard, async (req, res) => {
+    if (!integrations.sheetsConfigured || !integrations.sheetsWorker) {
+      return res.status(503).json({
+        error: "Google Sheets webhook is not configured. Set GOOGLE_APPS_SCRIPT_WEBHOOK_URL and GOOGLE_APPS_SCRIPT_SHARED_SECRET on the server.",
+        code: "SHEETS_UNCONFIGURED",
+      });
+    }
+    const eventId = String(req.params.eventId || "").trim();
+    if (!/^[a-zA-Z0-9_-]{4,80}$/.test(eventId)) {
+      return res.status(400).json({ error: "Invalid outbox event ID." });
+    }
+    try {
+      const result = await integrations.sheetsWorker.replayEvent(eventId);
+      return res.json({ ok: true, result });
+    } catch (err) {
+      if (err?.code === "EVENT_NOT_FOUND") {
+        return res.status(404).json({ error: "Outbox event not found." });
+      }
+      console.error("Sheets outbox replay failed:", err?.message || err);
+      return res.status(500).json({ error: "Outbox event replay failed." });
+    }
+  });
+
+  router.get("/admin/integrations/notifications", adminGuard, async (req, res) => {
+    const limitParsed = Number.parseInt(String(req.query.limit ?? "50"), 10);
+    const limit = Number.isFinite(limitParsed) ? Math.min(100, Math.max(1, limitParsed)) : 50;
+    try {
+      const notifications = await store.listNotifications(limit);
+      return res.json({ ok: true, notifications });
+    } catch (err) {
+      return handleStorageError(res, err, "Unable to load notification logs.");
+    }
+  });
+
+  router.get("/admin/integrations/whatsapp/templates", adminGuard, (_req, res) => {
+    return res.json({
+      ok: true,
+      templates: integrations.getWhatsAppTemplatesList(),
+    });
+  });
+
+  router.post("/admin/integrations/whatsapp/verify", adminGuard, async (_req, res) => {
+    if (!integrations.whatsAppClient.configured) {
+      return res.status(503).json({
+        error: "WhatsApp Cloud API credentials are not configured. Set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID on the server.",
+        code: "WHATSAPP_UNCONFIGURED",
+      });
+    }
+    const report = await integrations.whatsAppClient.verifyConnection();
+    if (!report.ok) {
+      return res.status(502).json({
+        error: report.error || "WhatsApp API verification failed.",
+        code: "WHATSAPP_VERIFY_FAILED",
+      });
+    }
+    return res.json(report);
+  });
+
+  router.post("/admin/integrations/whatsapp/test", adminGuard, async (req, res) => {
+    if (!integrations.whatsAppClient.configured) {
+      return res.status(503).json({
+        error: "WhatsApp Cloud API credentials are not configured. Set WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID on the server.",
+        code: "WHATSAPP_UNCONFIGURED",
+      });
+    }
+    const recipient =
+      typeof req.body?.recipient === "string" && req.body.recipient.trim().length > 0
+        ? req.body.recipient.trim()
+        : integrations.waAdminNotifyNumber;
+    if (!recipient) {
+      return res.status(400).json({
+        error: "No test recipient available. Set WHATSAPP_ADMIN_NOTIFY_NUMBER or provide a recipient number.",
+        code: "WHATSAPP_RECIPIENT_MISSING",
+      });
+    }
+    const referenceId =
+      typeof req.body?.referenceId === "string" && req.body.referenceId.trim().length > 0
+        ? req.body.referenceId.trim().slice(0, 40)
+        : "KY-TEST-CHECK";
+    const reminderText =
+      typeof req.body?.reminderText === "string" && req.body.reminderText.trim().length > 0
+        ? req.body.reminderText.trim().slice(0, 160)
+        : "KYORP Operations Console live WhatsApp test alert";
+
+    try {
+      const result = await integrations.notificationService.notifyReminder({
+        recipient,
+        referenceId,
+        reminderText,
+      });
+      if (result.mode === "invalid_recipient" || result.mode === "skipped_no_recipient") {
+        return res.status(400).json({ error: result.error || "Invalid recipient number.", code: "WHATSAPP_INVALID_RECIPIENT" });
+      }
+      if (!result.ok) {
+        return res.status(502).json({
+          error: result.error || "WhatsApp test alert failed to send.",
+          code: "WHATSAPP_SEND_FAILED",
+          result,
+        });
+      }
+      return res.json({ ok: true, result });
+    } catch (err) {
+      console.error("WhatsApp test alert error:", err?.message || err);
+      return res.status(500).json({ error: "Unable to send WhatsApp test alert." });
+    }
   });
 
   // Official Meta WhatsApp Business webhook verification (GET handshake)
   router.get("/webhooks/whatsapp", (req, res) => {
-    const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim();
+    const verifyToken = env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim();
     if (!verifyToken) {
       return res.status(503).json({ error: "WhatsApp webhook verify token is not configured." });
     }
@@ -836,7 +781,7 @@ export function createApiRouter(options = {}) {
 
   // Official Meta WhatsApp Business delivery status webhook (POST HMAC verified)
   router.post("/webhooks/whatsapp", async (req, res) => {
-    const appSecret = process.env.WHATSAPP_APP_SECRET?.trim();
+    const appSecret = env.WHATSAPP_APP_SECRET?.trim();
     if (!appSecret) {
       return res.status(503).json({ error: "WhatsApp app secret is not configured." });
     }
@@ -871,5 +816,5 @@ export function createApiRouter(options = {}) {
     return res.status(500).json({ error: "Internal server error." });
   });
 
-  return { router, db };
+  return { router, db, storageAdapter };
 }

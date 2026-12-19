@@ -118,13 +118,14 @@ function verifySignature_(rawBody, timestamp, signatureHex) {
   return constantTimeEqual_(expected, String(signatureHex || '').toLowerCase());
 }
 
-function findRowByColumnValue_(sheet, colIndexOneBased, value) {
+function findRowByColumnValue_(sheet, colIndexOneBased, value, caseInsensitive) {
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) return -1;
   var values = sheet.getRange(2, colIndexOneBased, lastRow - 1, 1).getValues();
-  var target = String(value).trim();
+  var target = caseInsensitive ? String(value).trim().toLowerCase() : String(value).trim();
   for (var i = 0; i < values.length; i++) {
-    if (String(values[i][0]).trim() === target) {
+    var cell = caseInsensitive ? String(values[i][0]).trim().toLowerCase() : String(values[i][0]).trim();
+    if (cell === target) {
       return i + 2;
     }
   }
@@ -144,7 +145,41 @@ function appendAudit_(ss, eventId, entityType, referenceId, outcome, details) {
   ]);
 }
 
+function doGet() {
+  return jsonOut_({ ok: false, error: 'Use signed POST requests.' });
+}
+
 function doPost(e) {
+  try {
+    var rawBodyPre = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+    var paramsPre = (e && e.parameter) ? e.parameter : {};
+    var payloadPre = JSON.parse(rawBodyPre || '{}');
+    var timestampPre = paramsPre.ts || payloadPre._ts || '';
+    var signaturePre = paramsPre.sig || payloadPre._sig || '';
+    var signedBodyPre = payloadPre._body || rawBodyPre;
+
+    if (!verifySignature_(signedBodyPre, timestampPre, signaturePre)) {
+      return jsonOut_({ ok: false, error: 'Invalid or expired signature.' });
+    }
+
+    var eventPre = typeof payloadPre._body === 'string' ? JSON.parse(payloadPre._body) : payloadPre;
+    if (eventPre.entityType === 'ping') {
+      var tabs = verifyKyorpWorkbookHealth();
+      var allTabsPresent = Object.keys(HEADERS).every(function (tabName) {
+        return tabs[tabName] >= 0;
+      });
+      return jsonOut_({
+        ok: true,
+        status: 'pong',
+        allTabsPresent: allTabsPresent,
+        tabs: tabs,
+        checkedAt: new Date().toISOString(),
+      });
+    }
+  } catch (preErr) {
+    return jsonOut_({ ok: false, error: String(preErr && preErr.message || preErr).slice(0, 200) });
+  }
+
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
     return jsonOut_({ ok: false, error: 'Workbook busy; retry shortly.' });
@@ -224,7 +259,7 @@ function doPost(e) {
     } else if (event.entityType === 'newsletter') {
       var subSheet = ss.getSheetByName(TABS.newsletter);
       var emailVal = event.rows && event.rows[0] ? event.rows[0][1] : '';
-      if (findRowByColumnValue_(subSheet, 2, emailVal) !== -1) {
+      if (findRowByColumnValue_(subSheet, 2, emailVal, true) !== -1) {
         outcome = 'duplicate';
       } else {
         subSheet.appendRow((event.rows && event.rows[0] || []).map(sanitizeCell_));

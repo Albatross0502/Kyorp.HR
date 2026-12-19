@@ -19,6 +19,7 @@ async function startServer() {
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     next();
   });
 
@@ -40,9 +41,20 @@ async function startServer() {
 
   if (isProd) {
     const distDir = path.join(__dirname, "dist");
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: "1y",
+        immutable: true,
+        setHeaders(res, filePath) {
+          if (filePath.endsWith(".html")) {
+            res.setHeader("Cache-Control", "no-cache");
+          }
+        },
+      }),
+    );
     app.use((req, res) => {
       if (req.method === "GET" || req.method === "HEAD") {
+        res.setHeader("Cache-Control", "no-cache");
         return res.sendFile(path.join(distDir, "index.html"));
       }
       return res.status(404).json({ error: "Not found" });

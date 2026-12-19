@@ -26,23 +26,25 @@ All Phase 2D deliverables live under `/backend/sheets/`. **Supabase PostgreSQL (
 5. Click **Deploy → New deployment → Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone** (required for server-to-Apps-Script calls; protected by HMAC-SHA256 signature + 5-minute replay window + `LockService`).
-6. Copy the generated `/exec` Web App URL into your server environment as `GOOGLE_APPS_SCRIPT_WEBHOOK_URL`.
+6. Copy the generated `/exec` Web App URL into your server environment as `GOOGLE_APPS_SCRIPT_WEBHOOK_URL` and set `GOOGLE_APPS_SCRIPT_SHARED_SECRET` to the exact same secret (minimum 16 chars; 32+ recommended).
+7. Restart the server, open `#admin → Integrations`, and click **Verify Webhook** to confirm HMAC authentication and all 6 workbook tabs without creating dummy rows.
 
-> **Important Apps Script transport note**: Google Apps Script Web Apps do not expose custom HTTP request headers (`X-Kyorp-Signature`) to `doPost(e)`. When wiring Part 3 live, pass `{ _body: rawBody, _ts: timestamp, _sig: signature }` in the JSON body (or `?ts=...&sig=...` query params) so `SheetsSyncWebhook.gs` verifies the exact HMAC-SHA256 signature cleanly.
+> **Important Apps Script transport note**: Google Apps Script Web Apps do not expose custom HTTP request headers (`X-Kyorp-Signature`) to `doPost(e)`. `sheetsSyncWorker.js` sends `{ _body: rawBody, _ts: timestamp, _sig: signature }` in the JSON body over HTTPS with a 15-second timeout so `SheetsSyncWebhook.gs` (mirrored identically in `SheetsSyncWebhook.txt`) verifies the exact HMAC-SHA256 signature cleanly.
 
 ---
 
 ## 3. Duplicate Prevention & Retry Flow
 
-1. Every confirmed order/enquiry/status change writes atomically to **`public.sheets_sync_outbox`** in Supabase (`uq_outbox_create_once` prevents duplicate creation rows).
-2. `createSheetsSyncWorker().drainOnce()` signs each event and posts it to Apps Script.
-3. Apps Script acquires `LockService.getScriptLock()`, verifies `eventId` in `Sync_Audit` and `reference_id` in the target tab, and returns `{ ok: true, status: "inserted" | "updated" | "duplicate" }`.
-4. Failed requests automatically schedule exponential backoff retries (`30s → 60s → 120s → 240s`, capped at 30 min, up to `max_attempts`). Exhausted events move to `dead_letter` for inspection and manual replay via `replayEvent(eventId)`.
+1. Every confirmed order/enquiry/status change writes atomically to **`public.sheets_sync_outbox`** (Supabase) or **`integration_outbox`** (SQLite).
+2. `createSheetsSyncWorker().drainOnce()` (triggered from `#admin → Integrations → Sync Outbox Now`) signs each event and posts it to Apps Script.
+3. Apps Script acquires `LockService.getScriptLock()`, verifies `eventId` in `Sync_Audit` and `reference_id` in the target tab (case-insensitive for `Newsletter` emails), and returns `{ ok: true, status: "inserted" | "updated" | "duplicate" }`.
+4. Failed requests automatically schedule exponential backoff retries (`30s → 60s → 120s → 240s`, capped at 30 min, up to `max_attempts`). Exhausted events move to `dead_letter` for inspection in the **Recent Outbox Events** list and manual **Replay** (`POST /api/admin/integrations/sheets/replay/:eventId`).
 
 ---
 
 ## 4. Security & Free-Tier Limits
 
 - **Formula injection protection**: Untrusted cells starting with `= + - @ \t \r` are prefixed with `'` on both server (`escapeSheetCell`) and Apps Script (`sanitizeCell_`).
+- **HTTPS + HMAC-SHA256**: Only `https://` webhook URLs are accepted in production; `doGet()` returns a safe error JSON without exposing sheet data or secrets.
 - **No secrets in frontend or code**: `GOOGLE_APPS_SCRIPT_SHARED_SECRET` lives only in server environment variables and Apps Script Script Properties.
 - **Free tier limits**: 10 million cells per Google Sheet; 6 minutes per Apps Script execution; 20,000–100,000 URL Fetch calls/day.

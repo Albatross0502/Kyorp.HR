@@ -220,3 +220,133 @@ test("sheetsSyncWorker handles fresh sync, idempotent duplicates, retries, dead 
   assert.equal(statusEnv.rows, null);
   assert.equal(statusEnv.status, "confirmed");
 });
+
+test("sheetsSyncWorker enforces HTTPS, handles timeouts, verifies pingWebhook, and maps all 5 entity envelopes", async () => {
+  const repo = makeOutboxRepo();
+
+  assert.throws(
+    () =>
+      createSheetsSyncWorker({
+        webhookUrl: "http://example.com/exec",
+        sharedSecret: SECRET,
+        repository: repo,
+        fetchImpl: async () => new Response("{}"),
+      }),
+    /HTTPS/,
+  );
+
+  // pingWebhook sends valid HMAC envelope and returns tab counts
+  const pingWorker = createSheetsSyncWorker({
+    webhookUrl: "https://script.google.com/macros/s/test/exec",
+    sharedSecret: SECRET,
+    repository: repo,
+    fetchImpl: async (_url, init) => {
+      const wrapper = JSON.parse(init.body);
+      assert.equal(verifyWebhookSignature(wrapper._body, wrapper._ts, wrapper._sig, SECRET), true);
+      const env = JSON.parse(wrapper._body);
+      assert.equal(env.entityType, "ping");
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          status: "pong",
+          allTabsPresent: true,
+          tabs: { Orders: 2, Order_Items: 5, Institutional_Enquiries: 1, Contact_Messages: 0, Newsletter: 3, Sync_Audit: 6 },
+        }),
+        { status: 200 },
+      );
+    },
+  });
+
+  const pingReport = await pingWorker.pingWebhook();
+  assert.equal(pingReport.verified, true);
+  assert.equal(pingReport.allTabsPresent, true);
+  assert.equal(pingReport.tabs.Orders, 2);
+
+  // AbortController timeout produces clean error message
+  const slowWorker = createSheetsSyncWorker({
+    webhookUrl: "https://script.google.com/macros/s/test/exec",
+    sharedSecret: SECRET,
+    repository: repo,
+    timeoutMs: 100,
+    fetchImpl: (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      }),
+  });
+  await assert.rejects(() => slowWorker.pingWebhook(), /timed out/i);
+
+  // Exact column counts across all sheet tabs
+  const orderEnv = buildSyncEnvelope({
+    eventId: "e1",
+    entityType: "order",
+    referenceId: "KY-ORD-20261219-ABC123",
+    payload: {
+      referenceId: "KY-ORD-20261219-ABC123",
+      createdAt: "2026-12-19T00:00:00.000Z",
+      status: "pending",
+      customer: { name: "Riya", email: "riya@example.com", phone: "+91 98200 12345", address: "Mumbai", notes: "Leave at desk" },
+      currencyPreference: "USD",
+      subtotalINR: 1999,
+      shippingINR: 0,
+      totalINR: 1999,
+      items: [{ sku: "001", name: "Saffron Serum", quantity: 1, unitPriceINR: 1999, lineTotalINR: 1999 }],
+    },
+  });
+  assert.equal(orderEnv.rows[0].length, SHEET_HEADERS.Orders.length);
+  assert.equal(orderEnv.itemRows[0].length, SHEET_HEADERS.Order_Items.length);
+  assert.equal(orderEnv.rows[0][6], "Mumbai");
+  assert.equal(orderEnv.rows[0][13], "Leave at desk");
+
+  const instEnv = buildSyncEnvelope({
+    eventId: "e2",
+    entityType: "institutional",
+    referenceId: "KY-INST-20261219-ABC123",
+    payload: {
+      referenceId: "KY-INST-20261219-ABC123",
+      createdAt: "2026-12-19T00:00:00.000Z",
+      status: "new",
+      organisationName: "Taj",
+      organisationType: "hospitality",
+      contactPerson: "Vikram",
+      email: "vikram@example.com",
+      phone: "+91 22 6665 3366",
+      monthlyVolume: "1000",
+      requirements: "Bulk kits",
+    },
+  });
+  assert.equal(instEnv.rows[0].length, SHEET_HEADERS.Institutional_Enquiries.length);
+
+  const contactEnv = buildSyncEnvelope({
+    eventId: "e3",
+    entityType: "contact",
+    referenceId: "KY-MSG-20261219-ABC123",
+    payload: {
+      referenceId: "KY-MSG-20261219-ABC123",
+      createdAt: "2026-12-19T00:00:00.000Z",
+      status: "new",
+      name: "Meera",
+      email: "meera@example.com",
+      phone: "",
+      topic: "clinical",
+      message: "Hello",
+    },
+  });
+  assert.equal(contactEnv.rows[0].length, SHEET_HEADERS.Contact_Messages.length);
+
+  const subEnv = buildSyncEnvelope({
+    eventId: "e4",
+    entityType: "newsletter",
+    referenceId: "KY-SUB-20261219-ABC123",
+    payload: {
+      referenceId: "KY-SUB-20261219-ABC123",
+      email: "reader@example.com",
+      status: "active",
+      createdAt: "2026-12-19T00:00:00.000Z",
+    },
+  });
+  assert.equal(subEnv.rows[0].length, SHEET_HEADERS.Newsletter.length);
+});

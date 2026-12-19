@@ -20,7 +20,27 @@ export function createNotificationService({
     const template = WHATSAPP_TEMPLATES[eventType];
     if (!template) throw new Error(`Unknown notification eventType "${eventType}".`);
 
-    const normalizedRecipient = normalizeWhatsAppPhone(recipient);
+    if (!recipient || String(recipient).trim().length === 0) {
+      return {
+        ok: false,
+        mode: "skipped_no_recipient",
+        template: template.name,
+        error: "Recipient WhatsApp number is not configured.",
+      };
+    }
+
+    let normalizedRecipient;
+    try {
+      normalizedRecipient = normalizeWhatsAppPhone(recipient);
+    } catch (err) {
+      return {
+        ok: false,
+        mode: "invalid_recipient",
+        template: template.name,
+        error: err?.message || "Invalid WhatsApp phone number.",
+      };
+    }
+
     const payload = buildTemplateMessage({ to: normalizedRecipient, eventType, params });
 
     const logEntry = await repository.insertLog({
@@ -69,7 +89,12 @@ export function createNotificationService({
 
   async function notifyNewOrder(order) {
     if (!adminNotifyNumber) {
-      throw new Error("WHATSAPP_ADMIN_NOTIFY_NUMBER is required for admin new-order alerts.");
+      return {
+        ok: false,
+        mode: "skipped_no_recipient",
+        template: WHATSAPP_TEMPLATES.new_order.name,
+        error: "WHATSAPP_ADMIN_NOTIFY_NUMBER is not configured.",
+      };
     }
     const itemCount = Array.isArray(order.items)
       ? order.items.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0)
@@ -89,7 +114,12 @@ export function createNotificationService({
 
   async function notifyNewEnquiry(enquiry) {
     if (!adminNotifyNumber) {
-      throw new Error("WHATSAPP_ADMIN_NOTIFY_NUMBER is required for admin enquiry alerts.");
+      return {
+        ok: false,
+        mode: "skipped_no_recipient",
+        template: WHATSAPP_TEMPLATES.new_enquiry.name,
+        error: "WHATSAPP_ADMIN_NOTIFY_NUMBER is not configured.",
+      };
     }
     const summary = enquiry.organisationName || enquiry.topic || "General enquiry";
     return dispatch({

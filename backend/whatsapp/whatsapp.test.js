@@ -183,3 +183,96 @@ test("notificationService queues honestly when unconfigured and dispatches + upd
   assert.equal(wh.processedCount, 1);
   assert.equal(repo2.logs.get(r1.logId).status, "read");
 });
+
+test("verifyConnection checks phone number metadata read-only and timeout aborts cleanly", async () => {
+  const unconf = createWhatsAppClient({ fetchImpl: async () => new Response() });
+  const unconfRes = await unconf.verifyConnection();
+  assert.equal(unconfRes.ok, false);
+  assert.equal(unconfRes.mode, "unconfigured");
+
+  const secret = "EAA-secret-permanent-token";
+  const client = createWhatsAppClient({
+    accessToken: secret,
+    phoneNumberId: "9988776655",
+    fetchImpl: async (url, init) => {
+      assert.equal(init.method, "GET");
+      assert.equal(init.headers.Authorization, `Bearer ${secret}`);
+      assert.ok(String(url).includes("/v21.0/9988776655?fields="));
+      return new Response(
+        JSON.stringify({
+          id: "9988776655",
+          display_phone_number: "+91 98765 43210",
+          verified_name: "KYORP Official",
+          quality_rating: "GREEN",
+        }),
+        { status: 200 },
+      );
+    },
+  });
+  const okRes = await client.verifyConnection();
+  assert.equal(okRes.ok, true);
+  assert.equal(okRes.verified, true);
+  assert.equal(okRes.verifiedName, "KYORP Official");
+  assert.equal(okRes.qualityRating, "GREEN");
+  assert.equal(JSON.stringify(okRes).includes(secret), false);
+
+  // AbortController timeout triggers cleanly
+  const slowClient = createWhatsAppClient({
+    accessToken: secret,
+    phoneNumberId: "9988776655",
+    timeoutMs: 25,
+    maxRetryAttempts: 1,
+    fetchImpl: async (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener("abort", () => {
+          const e = new Error("Aborted");
+          e.name = "AbortError";
+          reject(e);
+        });
+      }),
+  });
+  const timeoutSend = await slowClient.sendPayload({ messaging_product: "whatsapp" });
+  assert.equal(timeoutSend.ok, false);
+  assert.match(timeoutSend.error, /timed out/i);
+
+  const timeoutVerify = await slowClient.verifyConnection();
+  assert.equal(timeoutVerify.ok, false);
+  assert.match(timeoutVerify.error, /timed out/i);
+});
+
+test("notificationService skips gracefully when recipient is missing or invalid", async () => {
+  const repo = makeLogRepo();
+  const client = createWhatsAppClient({ fetchImpl: async () => new Response() });
+  const svc = createNotificationService({
+    whatsAppClient: client,
+    repository: repo,
+    adminNotifyNumber: null,
+  });
+
+  const noAdminOrder = await svc.notifyNewOrder({
+    referenceId: "KY-ORD-1",
+    customerName: "A",
+    totalINR: 100,
+    items: [],
+  });
+  assert.equal(noAdminOrder.ok, false);
+  assert.equal(noAdminOrder.mode, "skipped_no_recipient");
+
+  const noAdminEnq = await svc.notifyNewEnquiry({
+    referenceId: "KY-INST-1",
+    contactName: "B",
+    organisationName: "Org",
+  });
+  assert.equal(noAdminEnq.ok, false);
+  assert.equal(noAdminEnq.mode, "skipped_no_recipient");
+
+  const badPhone = await svc.notifyOrderConfirmed({
+    referenceId: "KY-ORD-1",
+    customerName: "A",
+    customerPhone: "123",
+    totalINR: 100,
+  });
+  assert.equal(badPhone.ok, false);
+  assert.equal(badPhone.mode, "invalid_recipient");
+  assert.equal(repo.logs.size, 0);
+});

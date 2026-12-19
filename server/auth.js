@@ -103,8 +103,8 @@ export function verifySessionToken(token, db) {
   return claims;
 }
 
-export function getAuthStatus(db) {
-  const envPasscode = typeof process.env.ADMIN_PASSCODE === "string" ? process.env.ADMIN_PASSCODE.trim() : "";
+export function getAuthStatus(db, env = process.env) {
+  const envPasscode = typeof env.ADMIN_PASSCODE === "string" ? env.ADMIN_PASSCODE.trim() : "";
   if (envPasscode.length > 0) {
     return { adminConfigured: true, claimAllowed: false, authMode: "env" };
   }
@@ -115,8 +115,8 @@ export function getAuthStatus(db) {
   return { adminConfigured: false, claimAllowed: true, authMode: "unclaimed" };
 }
 
-export function verifyAdminLogin(db, { email, password }) {
-  const envPasscode = typeof process.env.ADMIN_PASSCODE === "string" ? process.env.ADMIN_PASSCODE.trim() : "";
+export function verifyAdminLogin(db, { email, password }, env = process.env) {
+  const envPasscode = typeof env.ADMIN_PASSCODE === "string" ? env.ADMIN_PASSCODE.trim() : "";
   if (envPasscode.length > 0) {
     if (!timingSafeStringEqual(password, envPasscode)) {
       return { ok: false, error: "Invalid credentials." };

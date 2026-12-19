@@ -49,4 +49,12 @@ Set strictly on the server (never prefix with `VITE_`):
 - `WHATSAPP_WEBHOOK_VERIFY_TOKEN` — Random 12+ character string for Meta's `GET` webhook handshake.
 - `WHATSAPP_ADMIN_NOTIFY_NUMBER` — Admin recipient in E.164 digits (e.g., `9198XXXXXXXX`).
 
-Configure the Meta webhook callback URL in **Part 3** to verify `hub.verify_token` on `GET` and verify `X-Hub-Signature-256` on `POST` before updating `public.notification_logs`.
+Configure the Meta webhook callback URL to `https://<your-domain>/api/webhooks/whatsapp` (verifies `hub.verify_token` on `GET` and `X-Hub-Signature-256` on `POST` before updating `notification_logs`).
+
+## 5. Operations Console Controls (`#admin → Integrations`)
+
+Once the environment variables above are set on the server:
+- **Verify API** — runs a read-only `GET /{phoneNumberId}` check against Meta Graph v21.0 (no template charge).
+- **Templates (5)** — displays the exact `UTILITY` template names and body copy to submit in Meta WhatsApp Manager.
+- **Notifications** — shows recent `queued`, `sent`, `delivered`, `read`, and `failed` alert records with error details.
+- **Send Test** — dispatches `kyorp_order_reminder` to `WHATSAPP_ADMIN_NOTIFY_NUMBER` once your template is approved.

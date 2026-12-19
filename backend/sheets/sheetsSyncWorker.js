@@ -3,6 +3,24 @@ import { buildSyncEnvelope } from "./schema.js";
 
 const DEFAULT_BASE_BACKOFF_MS = 30_000; // 30s -> 60s -> 120s -> 240s -> failed
 const MAX_BACKOFF_MS = 30 * 60 * 1000;  // cap at 30 minutes
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+export function validateWebhookUrl(webhookUrl, { allowInsecureHttp = false } = {}) {
+  const raw = String(webhookUrl ?? "").trim();
+  if (!raw) {
+    throw new Error("createSheetsSyncWorker requires webhookUrl.");
+  }
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error("GOOGLE_APPS_SCRIPT_WEBHOOK_URL must be a valid URL.");
+  }
+  if (parsed.protocol !== "https:" && !(allowInsecureHttp && parsed.protocol === "http:")) {
+    throw new Error("GOOGLE_APPS_SCRIPT_WEBHOOK_URL must use HTTPS.");
+  }
+  return parsed.toString();
+}
 
 /**
  * Computes HMAC-SHA256 webhook signature over `${timestamp}.${rawBody}`.
@@ -43,9 +61,9 @@ export function computeNextRetryIso(attempts, { baseBackoffMs = DEFAULT_BASE_BAC
 /**
  * Server-side Google Sheets outbox sync worker.
  *
- * Supabase PostgreSQL (`public.sheets_sync_outbox`) remains the primary source
- * of truth. This worker drains pending/retryable events idempotently to the
- * Google Apps Script webhook URL.
+ * Primary database (Supabase PostgreSQL `public.sheets_sync_outbox` or SQLite
+ * `integration_outbox`) remains the source of truth. This worker drains
+ * pending/retryable events idempotently to the Google Apps Script webhook URL.
  */
 export function createSheetsSyncWorker({
   webhookUrl,
@@ -54,13 +72,60 @@ export function createSheetsSyncWorker({
   fetchImpl = globalThis.fetch,
   baseBackoffMs = DEFAULT_BASE_BACKOFF_MS,
   batchSize = 20,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+  allowInsecureHttp = false,
 } = {}) {
-  if (!webhookUrl) throw new Error("createSheetsSyncWorker requires webhookUrl.");
+  const validatedUrl = validateWebhookUrl(webhookUrl, { allowInsecureHttp });
   if (!sharedSecret || String(sharedSecret).length < 16) {
     throw new Error("createSheetsSyncWorker requires sharedSecret (>= 16 chars).");
   }
   if (!repository) throw new Error("createSheetsSyncWorker requires an outbox repository.");
   if (typeof fetchImpl !== "function") throw new Error("A fetch implementation is required.");
+
+  async function postSignedEnvelope(envelope, nowMs) {
+    const rawBody = JSON.stringify(envelope);
+    const timestamp = String(Math.floor(nowMs / 1000));
+    const signature = signWebhookPayload(rawBody, timestamp, sharedSecret);
+    const wirePayload = JSON.stringify({
+      _body: rawBody,
+      _ts: timestamp,
+      _sig: signature,
+    });
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(100, Number(timeoutMs) || DEFAULT_TIMEOUT_MS));
+
+    try {
+      const res = await fetchImpl(validatedUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Kyorp-Timestamp": timestamp,
+          "X-Kyorp-Signature": signature,
+          "X-Kyorp-Event-Id": String(envelope.eventId),
+        },
+        body: wirePayload,
+        signal: controller.signal,
+      });
+
+      const bodyText = await res.text().catch(() => "");
+      let parsed = null;
+      try {
+        parsed = bodyText ? JSON.parse(bodyText) : null;
+      } catch {
+        parsed = null;
+      }
+      return { res, bodyText, parsed };
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        throw new Error(`Sheets webhook request timed out after ${timeoutMs}ms.`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   async function processEvent(event, nowMs = Date.now()) {
     const attemptNum = Number(event.attempts ?? 0) + 1;
@@ -74,37 +139,10 @@ export function createSheetsSyncWorker({
       nowIso: new Date(nowMs).toISOString(),
     });
 
-    const rawBody = JSON.stringify(envelope);
-    const timestamp = String(Math.floor(nowMs / 1000));
-    const signature = signWebhookPayload(rawBody, timestamp, sharedSecret);
-
     await repository.markProcessing(event.id, attemptNum);
 
     try {
-      const wirePayload = JSON.stringify({
-        _body: rawBody,
-        _ts: timestamp,
-        _sig: signature,
-      });
-
-      const res = await fetchImpl(webhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-          "X-Kyorp-Timestamp": timestamp,
-          "X-Kyorp-Signature": signature,
-          "X-Kyorp-Event-Id": String(event.event_id),
-        },
-        body: wirePayload,
-      });
-
-      const bodyText = await res.text().catch(() => "");
-      let parsed = null;
-      try {
-        parsed = bodyText ? JSON.parse(bodyText) : null;
-      } catch {
-        parsed = null;
-      }
+      const { res, bodyText, parsed } = await postSignedEnvelope(envelope, nowMs);
 
       if (res.ok && parsed && parsed.ok === true) {
         // Both fresh writes and duplicate detections are idempotent success.
@@ -130,6 +168,29 @@ export function createSheetsSyncWorker({
     }
   }
 
+  async function pingWebhook(nowMs = Date.now()) {
+    const checkedAt = new Date(nowMs).toISOString();
+    const envelope = {
+      eventId: `ping-${crypto.randomUUID()}`,
+      entityType: "ping",
+      referenceId: "HEALTH",
+      occurredAt: checkedAt,
+    };
+    const { res, bodyText, parsed } = await postSignedEnvelope(envelope, nowMs);
+    if (!res.ok || !parsed || parsed.ok !== true) {
+      throw new Error(
+        `Sheets webhook verification failed (HTTP ${res.status}): ${(parsed?.error || bodyText || "invalid response").slice(0, 200)}`,
+      );
+    }
+    return {
+      verified: true,
+      checkedAt,
+      status: parsed.status || "pong",
+      allTabsPresent: Boolean(parsed.allTabsPresent),
+      tabs: parsed.tabs && typeof parsed.tabs === "object" ? parsed.tabs : {},
+    };
+  }
+
   async function drainOnce(nowMs = Date.now()) {
     const events = await repository.fetchPendingEvents(new Date(nowMs).toISOString(), batchSize);
     const results = [];
@@ -147,9 +208,13 @@ export function createSheetsSyncWorker({
 
   async function replayEvent(eventId, nowMs = Date.now()) {
     const event = await repository.resetForReplay(eventId, new Date(nowMs).toISOString());
-    if (!event) throw new Error(`Outbox event "${eventId}" not found.`);
+    if (!event) {
+      const err = new Error(`Outbox event "${eventId}" not found.`);
+      err.code = "EVENT_NOT_FOUND";
+      throw err;
+    }
     return processEvent(event, nowMs);
   }
 
-  return { drainOnce, processEvent, replayEvent };
+  return { drainOnce, processEvent, replayEvent, pingWebhook };
 }

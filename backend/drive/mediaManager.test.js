@@ -292,3 +292,127 @@ test("buildMediaManifest scans real KYORP /image/ assets, deduplicates video, an
   assert.ok(manifest.summary.duplicateFilesCount >= 1, "Duplicate video/images must be reported");
   assert.ok(manifest.summary.totalUniqueMediaFiles > 300, "Expected 300+ unique media files");
 });
+
+test("driveClient.verifyRootFolder verifies folder metadata, subfolders, and rejects non-folders or timeouts", async () => {
+  const driveOk = createDriveClient({
+    getAccessToken: () => "tok-verify",
+    fetchImpl: async (url) => {
+      const u = new URL(url);
+      if (u.pathname.endsWith("/drive/v3/files/root_abc")) {
+        return new Response(
+          JSON.stringify({
+            id: "root_abc",
+            name: "KYORP_MEDIA",
+            mimeType: "application/vnd.google-apps.folder",
+            trashed: false,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          files: [
+            { id: "f1", name: "divisions", mimeType: "application/vnd.google-apps.folder" },
+            { id: "f2", name: "brand-reels", mimeType: "application/vnd.google-apps.folder" },
+            { id: "f3", name: "staging-unmapped", mimeType: "application/vnd.google-apps.folder" },
+          ],
+        }),
+        { status: 200 },
+      );
+    },
+  });
+
+  const report = await driveOk.verifyRootFolder("root_abc");
+  assert.equal(report.verified, true);
+  assert.equal(report.folderName, "KYORP_MEDIA");
+  assert.deepEqual(report.subfolders, ["divisions", "brand-reels", "staging-unmapped"]);
+
+  const driveNotFolder = createDriveClient({
+    getAccessToken: () => "tok-verify",
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ id: "not_dir", name: "file.jpg", mimeType: "image/jpeg", trashed: false }), {
+        status: 200,
+      }),
+  });
+  await assert.rejects(() => driveNotFolder.verifyRootFolder("not_dir"), /does not point to a Google Drive folder/);
+
+  const driveSlow = createDriveClient({
+    getAccessToken: () => "tok-verify",
+    timeoutMs: 100,
+    maxRetryAttempts: 1,
+    fetchImpl: (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      }),
+  });
+  await assert.rejects(() => driveSlow.verifyRootFolder("root_abc"), /timed out/i);
+});
+
+test("uploadPlan categorizes unmapped images, computes resumable batches, and generates escaped SQL seed", async () => {
+  const {
+    categorizeUnmappedImages,
+    computeUploadPlan,
+    generateDriveMediaSeedSql,
+    resolveSafeWorkspacePath,
+  } = await import("./uploadPlan.js");
+  const fs = await import("node:fs");
+
+  const manifest = JSON.parse(fs.readFileSync("backend/drive/manifest.json", "utf8"));
+  const catalog = JSON.parse(fs.readFileSync("server/catalogData.json", "utf8"));
+  const review = categorizeUnmappedImages(manifest.unmappedImages, catalog.products);
+
+  assert.equal(review.counts.total, 158);
+  assert.equal(
+    review.counts.named + review.counts.whatsapp + review.counts.unknown + review.counts.unmatched,
+    158,
+  );
+  assert.ok(review.suggestions.some((s) => s.sku === "167" && s.fileName === "ALCOHOL-FREE MOUTHWASH.jpeg"));
+
+  // Dry-run plan includes mapped + unmapped + video = 337, mapped-only = 179
+  const fullPlan = computeUploadPlan(manifest, {}, { batchSize: 25, includeUnmapped: true });
+  assert.equal(fullPlan.totalInScope, 337);
+  assert.equal(fullPlan.nextBatchCount, 25);
+
+  const mappedOnly = computeUploadPlan(manifest, {}, { batchSize: 25, includeUnmapped: false });
+  assert.equal(mappedOnly.totalInScope, 179);
+
+  // SQL seed escapes quotes and includes mapped + video only
+  const fakeManifest = {
+    mappedImages: [
+      {
+        fileName: "O'Reilly Serum.jpeg",
+        mimeType: "image/jpeg",
+        sizeBytes: 12345,
+        sha256: "a".repeat(64),
+        mappings: [{ productId: "kyorp-sku-001", isPrimary: true, sortOrder: 0 }],
+      },
+    ],
+    unmappedImages: [{ fileName: "Unknown_Product_0.jpeg", sha256: "b".repeat(64) }],
+    videos: [
+      {
+        fileName: "brand.mp4",
+        mimeType: "video/mp4",
+        sizeBytes: 99999,
+        sha256: "c".repeat(64),
+        reelSlot: 1,
+      },
+    ],
+  };
+  const sql = generateDriveMediaSeedSql(fakeManifest, {
+    ["a".repeat(64)]: { driveFileId: "drv_img_1", folderId: "drv_fld_1" },
+    ["b".repeat(64)]: { driveFileId: "drv_unmap_1", folderId: "drv_stage_1" },
+    ["c".repeat(64)]: { driveFileId: "drv_vid_1", folderId: "drv_reels_1" },
+  });
+  assert.ok(sql.includes("BEGIN;") && sql.includes("COMMIT;"));
+  assert.ok(sql.includes("'O''Reilly Serum.jpeg'"));
+  assert.ok(sql.includes("INSERT INTO public.product_images"));
+  assert.ok(sql.includes("INSERT INTO public.product_videos"));
+  assert.equal(sql.includes("drv_unmap_1"), false, "Unmapped files must not be inserted into product_images");
+
+  // Workspace traversal guard
+  assert.throws(() => resolveSafeWorkspacePath("../../etc/passwd"), /workspace/);
+});

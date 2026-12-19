@@ -555,11 +555,32 @@ BEGIN
       'customerName', trim(p_customer_name),
       'customerEmail', trim(p_customer_email),
       'customerPhone', trim(p_customer_phone),
+      'shippingAddress', trim(p_shipping_address),
+      'currencyPreference', COALESCE(p_currency_preference, 'INR'),
+      'customerNotes', p_customer_notes,
       'subtotalINR', v_subtotal,
       'shippingINR', v_shipping,
       'totalINR', v_subtotal + v_shipping,
       'status', 'pending',
-      'createdAt', v_now
+      'createdAt', v_now,
+      'items', COALESCE(
+        (
+          SELECT jsonb_agg(
+            jsonb_build_object(
+              'productId', oi.product_id,
+              'sku', oi.sku,
+              'productName', oi.product_name,
+              'quantity', oi.quantity,
+              'unitPriceINR', oi.unit_price_inr,
+              'lineTotalINR', oi.line_total_inr
+            )
+            ORDER BY oi.sku ASC
+          )
+          FROM public.order_items oi
+          WHERE oi.order_reference_id = v_ref
+        ),
+        '[]'::jsonb
+      )
     ),
     'pending'
   )

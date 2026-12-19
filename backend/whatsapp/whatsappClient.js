@@ -87,12 +87,23 @@ export function createWhatsAppClient({
   fetchImpl = globalThis.fetch,
   maxRetryAttempts = 3,
   baseBackoffMs = 500,
+  timeoutMs = 15_000,
 } = {}) {
   if (typeof fetchImpl !== "function") {
     throw new Error("A fetch implementation is required.");
   }
 
   const configured = Boolean(accessToken && phoneNumberId);
+
+  async function fetchWithTimeout(url, init) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetchImpl(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   async function sendPayload(payload) {
     if (!configured) {
@@ -106,14 +117,31 @@ export function createWhatsAppClient({
     const url = `https://graph.facebook.com/${apiVersion}/${encodeURIComponent(phoneNumberId)}/messages`;
 
     for (let attempt = 1; attempt <= maxRetryAttempts; attempt++) {
-      const res = await fetchImpl(url, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      let res;
+      try {
+        res = await fetchWithTimeout(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        const isAbort = err?.name === "AbortError";
+        if (attempt < maxRetryAttempts) {
+          const jitter = Math.floor(Math.random() * 150);
+          await sleep(baseBackoffMs * 2 ** (attempt - 1) + jitter);
+          continue;
+        }
+        return {
+          ok: false,
+          mode: "failed",
+          error: isAbort
+            ? `WhatsApp API request timed out after ${timeoutMs}ms.`
+            : String(err?.message || "Network error calling WhatsApp API.").slice(0, 300),
+        };
+      }
 
       const bodyText = await res.text().catch(() => "");
       let parsed = null;
@@ -142,5 +170,68 @@ export function createWhatsAppClient({
     return { ok: false, mode: "failed", error: "Exhausted retry attempts." };
   }
 
-  return { configured, sendPayload };
+  /**
+   * Performs a read-only Graph API lookup on the configured Phone Number ID
+   * to verify credentials without sending a paid template message.
+   */
+  async function verifyConnection() {
+    if (!configured) {
+      return {
+        ok: false,
+        mode: "unconfigured",
+        error: "WhatsApp Cloud API credentials are not configured on the server.",
+      };
+    }
+
+    const url = `https://graph.facebook.com/${apiVersion}/${encodeURIComponent(phoneNumberId)}?fields=id,display_phone_number,verified_name,quality_rating`;
+    let res;
+    try {
+      res = await fetchWithTimeout(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+    } catch (err) {
+      const isAbort = err?.name === "AbortError";
+      return {
+        ok: false,
+        mode: "failed",
+        error: isAbort
+          ? `WhatsApp API verification timed out after ${timeoutMs}ms.`
+          : String(err?.message || "Network error verifying WhatsApp API.").slice(0, 300),
+      };
+    }
+
+    const bodyText = await res.text().catch(() => "");
+    let parsed = null;
+    try {
+      parsed = bodyText ? JSON.parse(bodyText) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!res.ok) {
+      const errMsg = parsed?.error?.message || bodyText || `HTTP ${res.status}`;
+      return {
+        ok: false,
+        mode: "failed",
+        status: res.status,
+        error: String(errMsg).slice(0, 300),
+      };
+    }
+
+    return {
+      ok: true,
+      verified: true,
+      checkedAt: new Date().toISOString(),
+      apiVersion,
+      phoneNumberId: String(parsed?.id ?? phoneNumberId),
+      displayPhoneNumber: parsed?.display_phone_number ? String(parsed.display_phone_number) : null,
+      verifiedName: parsed?.verified_name ? String(parsed.verified_name) : null,
+      qualityRating: parsed?.quality_rating ? String(parsed.quality_rating) : null,
+    };
+  }
+
+  return { configured, sendPayload, verifyConnection };
 }
