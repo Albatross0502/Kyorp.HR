@@ -42,6 +42,14 @@ function parseHash(rawHash: string): RouteState {
   return { view, params };
 }
 
+function readStoredString(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function readStoredJSON<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -94,11 +102,11 @@ const AppContext = createContext<AppContextValue | null>(null);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [route, setRoute] = useState<RouteState>(() => parseHash(window.location.hash));
   const [lang, setLang] = useState<LanguageCode>(() => {
-    const saved = localStorage.getItem("kyorp_lang") as LanguageCode | null;
+    const saved = readStoredString("kyorp_lang") as LanguageCode | null;
     return saved && ["en", "hi", "fr", "es", "it", "de"].includes(saved) ? saved : "en";
   });
   const [curr, setCurr] = useState<CurrencyCode>(() => {
-    const saved = localStorage.getItem("kyorp_curr") as CurrencyCode | null;
+    const saved = readStoredString("kyorp_curr") as CurrencyCode | null;
     return saved && ["INR", "USD", "GBP"].includes(saved) ? saved : "INR";
   });
   const [cart, setCart] = useState<CartItem[]>(() => {

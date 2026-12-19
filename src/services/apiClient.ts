@@ -49,11 +49,14 @@ export async function apiRequest<T>(
     );
   }
 
+  const contentType = response.headers.get("content-type") ?? "";
   let body: Record<string, unknown> | null = null;
-  try {
-    body = (await response.json()) as Record<string, unknown>;
-  } catch {
-    body = null;
+  if (contentType.includes("application/json")) {
+    try {
+      body = (await response.json()) as Record<string, unknown>;
+    } catch {
+      body = null;
+    }
   }
 
   if (!response.ok) {
@@ -66,6 +69,13 @@ export async function apiRequest<T>(
         ? (body.errors as Record<string, string>)
         : {};
     throw new ApiError(message, response.status, fieldErrors);
+  }
+
+  if (!body) {
+    throw new ApiError(
+      "Unable to reach the KYORP backend API on this host. Configure VITE_API_BASE_URL to connect your server.",
+      503,
+    );
   }
 
   return body as T;
