@@ -11,6 +11,7 @@ import {
   generateKyorpRef,
   isValidAppsScriptUrl,
   normalizeProductImageUrl,
+  normalizeReelVideoUrl,
   normalizeTrackingUrl,
 } from "./firebaseLogic";
 import { computeSalesAnalytics } from "../utils/salesAnalytics";
@@ -179,6 +180,30 @@ test("normalizeTrackingUrl allows blank or https URLs and rejects insecure schem
   );
   assert.throws(() => normalizeTrackingUrl("http://track.bluedart.com/123"));
   assert.throws(() => normalizeTrackingUrl("not-a-url"));
+});
+
+test("normalizeReelVideoUrl validates blank, bundled paths, https URLs, and Drive links while blocking unsafe input", () => {
+  assert.equal(normalizeReelVideoUrl(""), "");
+  assert.equal(normalizeReelVideoUrl("   "), "");
+  assert.equal(
+    normalizeReelVideoUrl("/image/WhatsApp%20Video%202026-10-31%20at%208.06.22%20AM.mp4"),
+    "/image/WhatsApp%20Video%202026-10-31%20at%208.06.22%20AM.mp4",
+  );
+  assert.equal(normalizeReelVideoUrl("/video/saffron.mp4"), "/video/saffron.mp4");
+  assert.equal(
+    normalizeReelVideoUrl("https://cdn.kyorp.com/reels/saffron.mp4"),
+    "https://cdn.kyorp.com/reels/saffron.mp4",
+  );
+  assert.equal(
+    normalizeReelVideoUrl("https://drive.google.com/file/d/1AbCdEf_123-xyz/view?usp=sharing"),
+    "https://drive.google.com/uc?export=download&id=1AbCdEf_123-xyz",
+  );
+  assert.throws(() => normalizeReelVideoUrl("/image/../secret.mp4"));
+  assert.throws(() => normalizeReelVideoUrl("/image/clip.mp4?x=1"));
+  assert.throws(() => normalizeReelVideoUrl("/image/has space.mp4"));
+  assert.throws(() => normalizeReelVideoUrl("http://cdn.kyorp.com/reels/saffron.mp4"));
+  assert.throws(() => normalizeReelVideoUrl("javascript:alert(1)"));
+  assert.throws(() => normalizeReelVideoUrl("data:video/mp4;base64,AAAA"));
 });
 
 test("computeSalesAnalytics excludes cancelled orders from revenue and ranks divisions/products", () => {

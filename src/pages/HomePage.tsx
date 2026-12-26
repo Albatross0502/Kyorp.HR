@@ -1,25 +1,29 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play, Upload, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { DEFAULT_REELS, MARQUEE_HIGHLIGHTS, ROADMAP_PHASES } from "../data/content";
 import { HERO_VIDEO_FALLBACK_PATH, HERO_VIDEO_PATH, SIGNATURE_WELLNESS_BOX_IMAGES, getAssetUrl, getProductImageUrl } from "../data/imageMap";
 import { catalogService } from "../services/catalogService";
+import { reelService } from "../services/reelService";
 import { ProductCard } from "../components/ProductCard";
 import { ProductMedia } from "../components/ProductMedia";
 
 interface ReelRuntimeState {
-  readonly videoUrl?: string;
+  readonly id: number;
+  readonly defaultPosterSku: string;
+  readonly videoUrl: string;
   readonly isPlaying: boolean;
   readonly isMuted: boolean;
   readonly title: string;
   readonly badge: string;
+  readonly tagline: string;
+  readonly description: string;
 }
 
 export const HomePage: React.FC = () => {
   const { navigate, addToCart, t, showToast } = useApp();
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const reelVideoRefs = useRef<Record<number, HTMLVideoElement | null>>({});
-  const objectUrlsRef = useRef<string[]>([]);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [heroPlaying, setHeroPlaying] = useState(true);
@@ -27,11 +31,15 @@ export const HomePage: React.FC = () => {
 
   const [reelsState, setReelsState] = useState<ReelRuntimeState[]>(() =>
     DEFAULT_REELS.map((r) => ({
-      videoUrl: r.defaultVideoUrl,
+      id: r.id,
+      defaultPosterSku: r.defaultPosterSku,
+      videoUrl: r.defaultVideoUrl ?? "",
       isPlaying: false,
       isMuted: true,
       title: r.title,
       badge: r.badge,
+      tagline: r.tagline,
+      description: r.description,
     })),
   );
 
@@ -65,8 +73,25 @@ export const HomePage: React.FC = () => {
   }, [prefersReducedMotion, heroPlaying]);
 
   useEffect(() => {
+    let active = true;
+    void reelService.getReels().then((resolved) => {
+      if (!active) return;
+      setReelsState(
+        resolved.map((r) => ({
+          id: r.id,
+          defaultPosterSku: r.defaultPosterSku,
+          videoUrl: r.videoUrl,
+          isPlaying: false,
+          isMuted: true,
+          title: r.title,
+          badge: r.badge,
+          tagline: r.tagline,
+          description: r.description,
+        })),
+      );
+    });
     return () => {
-      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      active = false;
     };
   }, []);
 
@@ -93,7 +118,7 @@ export const HomePage: React.FC = () => {
     const video = reelVideoRefs.current[idx];
     const current = reelsState[idx];
     if (!current.videoUrl) {
-      showToast("Upload an MP4 or WebM video to preview this reel slot.");
+      showToast("Video for this ritual reel is coming soon.");
       return;
     }
     if (!video) return;
@@ -113,39 +138,6 @@ export const HomePage: React.FC = () => {
     const nextMuted = !video.muted;
     video.muted = nextMuted;
     setReelsState((prev) => prev.map((r, i) => (i === idx ? { ...r, isMuted: nextMuted } : r)));
-  };
-
-  const handleReelUpload = (e: React.ChangeEvent<HTMLInputElement>, idx: number) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith("video/")) {
-      showToast("Please select a valid MP4 or WebM video file.");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    objectUrlsRef.current.push(url);
-    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-    setReelsState((prev) =>
-      prev.map((r, i) =>
-        i === idx
-          ? {
-              ...r,
-              videoUrl: url,
-              isPlaying: true,
-              badge: `Reel 0${idx + 1} · Local Preview`,
-              title: cleanName.length > 34 ? `${cleanName.slice(0, 34)}…` : cleanName,
-            }
-          : r,
-      ),
-    );
-    window.setTimeout(() => {
-      const video = reelVideoRefs.current[idx];
-      if (video) {
-        video.load();
-        video.play().catch(() => {});
-      }
-    }, 60);
-    showToast(`Preview loaded for Reel 0${idx + 1}. Upload is local to this session.`);
   };
 
   return (
@@ -425,7 +417,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. RITUAL REELS (LOCAL VIDEO + POSTER FALLBACKS) */}
+      {/* 7. RITUAL REELS (ADMIN-CURATED VIDEO + POSTER FALLBACKS) */}
       <section
         id="reels-showcase-section"
         className="border-t border-[#12100E]/12 bg-[#121D17] py-16 text-[#F6F1E7] lg:py-24"
@@ -439,26 +431,29 @@ export const HomePage: React.FC = () => {
               Formulations &amp; Botanicals In Real Time
             </h2>
             <p className="mt-3 text-[15px] leading-[1.65] text-[#F6F1E7]/78">
-              Preview local botanical extraction footage or load your own MP4/WebM clip into any
-              slot below. Uploaded clips stay private to your browser session.
+              Explore botanical extraction and ritual footage curated by the KYORP studio.
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {DEFAULT_REELS.map((reel, idx) => {
-              const state = reelsState[idx];
-              const poster = catalogService.getProductBySku(reel.defaultPosterSku)?.primaryImage ?? undefined;
+            {reelsState.map((state, idx) => {
+              const poster = catalogService.getProductBySku(state.defaultPosterSku)?.primaryImage ?? undefined;
+              const videoSrc = state.videoUrl
+                ? state.videoUrl.startsWith("/")
+                  ? getAssetUrl(state.videoUrl)
+                  : state.videoUrl
+                : "";
               return (
                 <div
-                  key={reel.id}
+                  key={state.id}
                   className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden border border-[#F6F1E7]/16 bg-[#0C0B0A]"
                 >
-                  {state.videoUrl ? (
+                  {videoSrc ? (
                     <video
                       ref={(el) => {
                         reelVideoRefs.current[idx] = el;
                       }}
-                      src={state.videoUrl}
+                      src={videoSrc}
                       poster={poster}
                       muted={state.isMuted}
                       loop
@@ -470,7 +465,7 @@ export const HomePage: React.FC = () => {
                     poster && (
                       <img
                         src={poster}
-                        alt={reel.title}
+                        alt={state.title}
                         loading="lazy"
                         className="absolute inset-0 h-full w-full object-cover opacity-85"
                       />
@@ -487,7 +482,7 @@ export const HomePage: React.FC = () => {
                       {state.badge}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      {state.videoUrl && (
+                      {videoSrc && (
                         <button
                           type="button"
                           onClick={() => toggleReelMute(idx)}
@@ -497,35 +492,27 @@ export const HomePage: React.FC = () => {
                           {state.isMuted ? <VolumeX className="h-3.5 w-3.5" aria-hidden="true" /> : <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />}
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => toggleReelPlay(idx)}
-                        aria-label={state.isPlaying ? `Pause reel ${idx + 1}` : `Play reel ${idx + 1}`}
-                        className="flex h-8 w-8 items-center justify-center border border-[#F6F1E7]/30 bg-[#0C0B0A]/60 text-[#F6F1E7] hover:border-[#DFC38D]"
-                      >
-                        {state.isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-                      </button>
+                      {videoSrc && (
+                        <button
+                          type="button"
+                          onClick={() => toggleReelPlay(idx)}
+                          aria-label={state.isPlaying ? `Pause reel ${idx + 1}` : `Play reel ${idx + 1}`}
+                          className="flex h-8 w-8 items-center justify-center border border-[#F6F1E7]/30 bg-[#0C0B0A]/60 text-[#F6F1E7] hover:border-[#DFC38D]"
+                        >
+                          {state.isPlaying ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                        </button>
+                      )}
                     </div>
                   </div>
 
                   <div className="relative z-10 p-5">
-                    <p className="text-[11px] tracking-[0.06em] text-[#DFC38D]">{reel.tagline}</p>
+                    <p className="text-[11px] tracking-[0.06em] text-[#DFC38D]">{state.tagline}</p>
                     <h3 className="mt-1 font-serif-display text-[24px] font-normal leading-tight text-[#F6F1E7]">
                       {state.title}
                     </h3>
                     <p className="mt-2 text-[13px] leading-[1.55] text-[#F6F1E7]/78">
-                      {reel.description}
+                      {state.description}
                     </p>
-                    <label className="mt-4 inline-flex h-9 cursor-pointer items-center gap-2 border border-[#F6F1E7]/35 bg-[#0C0B0A]/55 px-3.5 text-[12px] font-medium text-[#F6F1E7] transition-colors hover:border-[#DFC38D] hover:text-[#DFC38D]">
-                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{state.videoUrl ? "Replace video" : "Load local video"}</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={(e) => handleReelUpload(e, idx)}
-                        className="sr-only"
-                      />
-                    </label>
                   </div>
                 </div>
               );

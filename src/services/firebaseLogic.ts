@@ -39,6 +39,11 @@ export const BLUEPRINT_LIMITS = {
   courierMax: 80,
   trackingNumberMax: 80,
   trackingUrlMax: 300,
+  reelBadgeMax: 80,
+  reelTaglineMax: 100,
+  reelTitleMax: 100,
+  reelDescriptionMax: 300,
+  reelVideoUrlMax: 500,
 } as const;
 
 const ALPHANUM = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
@@ -382,6 +387,44 @@ export function normalizeTrackingUrl(raw: string): string {
   }
   if (parsed.protocol !== "https:") {
     throw new Error("Tracking link must start with https://");
+  }
+  return parsed.toString();
+}
+
+/**
+ * Validates a Ritual Reel video URL for Firestore storage:
+ * - blank "" clears the video (poster-only fallback)
+ * - safe bundled local path starting with /image/ or /video/ (no .., ?, #, or whitespace)
+ * - https:// direct video URL or Google Drive share link (converted to direct download endpoint)
+ */
+export function normalizeReelVideoUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.length > BLUEPRINT_LIMITS.reelVideoUrlMax) {
+    throw new Error(`Video URL must be ${BLUEPRINT_LIMITS.reelVideoUrlMax} characters or fewer.`);
+  }
+  if (trimmed.startsWith("/image/") || trimmed.startsWith("/video/")) {
+    if (trimmed.includes("..") || /[?#\s]/.test(trimmed)) {
+      throw new Error("Local video path must not contain '..', query strings, fragments, or spaces.");
+    }
+    return trimmed;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Please enter a valid https:// video URL, bundled /image/ path, or leave blank.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Only https:// video links are allowed.");
+  }
+  if (parsed.hostname === "drive.google.com") {
+    const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const idParam = parsed.searchParams.get("id");
+    const fileId = fileMatch?.[1] ?? (idParam && /^[a-zA-Z0-9_-]+$/.test(idParam) ? idParam : null);
+    if (fileId) {
+      return `https://drive.google.com/uc?export=download&id=${fileId}`;
+    }
   }
   return parsed.toString();
 }

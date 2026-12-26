@@ -6,6 +6,7 @@ import {
 } from "firebase/auth";
 import {
   collection,
+  deleteDoc,
   deleteField,
   doc,
   getDoc,
@@ -50,6 +51,7 @@ import {
   getFriendlyFirestoreMessage,
   isValidAppsScriptUrl,
   normalizeProductImageUrl,
+  normalizeReelVideoUrl,
   normalizeTrackingUrl,
   type ComputedOrderDraft,
 } from "./firebaseLogic";
@@ -951,6 +953,80 @@ export const adminService = {
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, path);
+    }
+  },
+
+  async saveReelConfig(input: {
+    id: number;
+    badge: string;
+    tagline: string;
+    title: string;
+    description: string;
+    videoUrl: string;
+  }): Promise<{
+    id: number;
+    badge: string;
+    tagline: string;
+    title: string;
+    description: string;
+    videoUrl: string;
+  }> {
+    const user = requireSignedInAdmin();
+    if (input.id !== 0 && input.id !== 1 && input.id !== 2) {
+      throw new Error("Invalid reel slot ID.");
+    }
+    const reelId = String(input.id);
+    const badge = clampString(input.badge, BLUEPRINT_LIMITS.reelBadgeMax);
+    const tagline = clampString(input.tagline, BLUEPRINT_LIMITS.reelTaglineMax);
+    const title = clampString(input.title, BLUEPRINT_LIMITS.reelTitleMax);
+    const description = clampString(input.description, BLUEPRINT_LIMITS.reelDescriptionMax);
+    if (!badge) throw new Error("Badge text is required.");
+    if (!tagline) throw new Error("Tagline is required.");
+    if (!title) throw new Error("Title is required.");
+    if (!description) throw new Error("Description is required.");
+    const videoUrl = normalizeReelVideoUrl(input.videoUrl);
+
+    const path = `reelConfigs/${reelId}`;
+    try {
+      await setDoc(doc(db, "reelConfigs", reelId), {
+        reelId,
+        badge,
+        tagline,
+        title,
+        description,
+        videoUrl,
+        updatedBy: user.uid,
+        updatedAt: serverTimestamp(),
+      });
+      void this.writeAuditLog(
+        "reel_updated",
+        "reel",
+        reelId,
+        `Updated Ritual Reel 0${input.id + 1}: ${title}`,
+      );
+      return { id: input.id, badge, tagline, title, description, videoUrl };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  async resetReelConfig(id: number): Promise<void> {
+    requireSignedInAdmin();
+    if (id !== 0 && id !== 1 && id !== 2) {
+      throw new Error("Invalid reel slot ID.");
+    }
+    const reelId = String(id);
+    const path = `reelConfigs/${reelId}`;
+    try {
+      await deleteDoc(doc(db, "reelConfigs", reelId));
+      void this.writeAuditLog(
+        "reel_reset",
+        "reel",
+        reelId,
+        `Restored Ritual Reel 0${id + 1} to defaults`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
     }
   },
 };

@@ -70,6 +70,20 @@ service cloud.firestore {
       return val is string && val.size() <= maxLen && (val.size() == 0 || val.matches('^https://.+'));
     }
 
+    function isValidReelId(id) {
+      return id is string && id.size() == 1 && id.matches('^[0-2]$');
+    }
+
+    function isValidReelVideoUrl(val) {
+      return val is string
+        && val.size() <= 500
+        && (
+          val.size() == 0
+          || val.matches('^https://.+')
+          || (val.matches('^/(image|video)/[^?#]+$') && !val.matches('.*\\.\\..*'))
+        );
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
         request.auth.token.email == 'hardikgautam.2002@gmail.com' ||
@@ -283,6 +297,20 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidReelConfig(data, reelId) {
+      return data.keys().hasAll(['reelId', 'badge', 'tagline', 'title', 'description', 'videoUrl', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['reelId', 'badge', 'tagline', 'title', 'description', 'videoUrl', 'updatedBy', 'updatedAt'])
+        && data.reelId == reelId
+        && isValidReelId(data.reelId)
+        && data.badge is string && data.badge.size() >= 1 && data.badge.size() <= 80
+        && data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && isValidReelVideoUrl(data.videoUrl)
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
     // ------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------
@@ -466,6 +494,25 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
       allow delete: if isValidWaitlistRef(referenceId) && isAdmin();
+    }
+
+    // Public Ritual Reels configuration (non-PII; read by storefront, write strictly by verified admin)
+    match /reelConfigs/{reelId} {
+      allow get: if isValidReelId(reelId);
+      allow list: if resource.data.reelId in ['0', '1', '2'];
+      allow create: if isValidReelId(reelId)
+        && isAdmin()
+        && isValidReelConfig(incoming(), reelId)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidReelId(reelId)
+        && isAdmin()
+        && isValidReelConfig(incoming(), reelId)
+        && incoming().reelId == existing().reelId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['badge', 'tagline', 'title', 'description', 'videoUrl', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidReelId(reelId) && isAdmin();
     }
   }
 }

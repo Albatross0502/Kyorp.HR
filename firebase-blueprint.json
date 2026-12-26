@@ -524,6 +524,53 @@
         }
       },
       "required": ["referenceId", "sku", "productName", "email", "status", "createdAt", "updatedAt"]
+    },
+    "ReelConfig": {
+      "title": "ReelConfig",
+      "description": "Admin-managed Ritual Reels configuration displayed publicly on the home page (3 fixed slots: 0, 1, 2).",
+      "type": "object",
+      "properties": {
+        "reelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1,
+          "pattern": "^[0-2]$"
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reelId", "badge", "tagline", "title", "description", "videoUrl", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -566,6 +613,10 @@
     "/waitlistRequests/{referenceId}": {
       "schema": { "$ref": "#/entities/WaitlistRequest" },
       "description": "Launch waitlist requests for In Development SKUs (admin read/update/delete, strict public create)."
+    },
+    "/reelConfigs/{reelId}": {
+      "schema": { "$ref": "#/entities/ReelConfig" },
+      "description": "Publicly readable Ritual Reels video & copy overrides writable only by verified admins."
     }
   }
 }

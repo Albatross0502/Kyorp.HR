@@ -12,11 +12,14 @@ import {
   type SheetsOutboxEvent,
 } from "../services/authService";
 import { catalogService } from "../services/catalogService";
+import { buildDefaultResolvedReels, reelService, type ResolvedReel } from "../services/reelService";
+import { getAssetUrl } from "../data/imageMap";
 import {
   MAX_PRODUCT_IMAGES,
   getFriendlyFirestoreMessage,
   isValidAppsScriptUrl,
   normalizeProductImageUrl,
+  normalizeReelVideoUrl,
 } from "../services/firebaseLogic";
 import type {
   AuthSession,
@@ -30,7 +33,7 @@ import { formatPriceINR } from "../utils/formatters";
 import { extractDriveFolderId, prepareImageForDriveUpload } from "../utils/imageUpload";
 import { computeSalesAnalytics } from "../utils/salesAnalytics";
 
-type AdminTab = "overview" | "orders" | "institutional" | "messages" | "catalog" | "integrations";
+type AdminTab = "overview" | "orders" | "institutional" | "messages" | "catalog" | "reels" | "integrations";
 
 const ORDER_STATUS_OPTIONS: ReadonlyArray<NonNullable<OrderRequestPayload["status"]>> = [
   "pending",
@@ -132,6 +135,27 @@ export const AdminPage: React.FC = () => {
   const [uploadingPhotos, setUploadingPhotos] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Ritual Reels state (Admin-only management for HomePage 3-video section)
+  const [reels, setReels] = useState<ResolvedReel[]>(() => buildDefaultResolvedReels());
+  const [reelDrafts, setReelDrafts] = useState<
+    Record<number, { badge: string; tagline: string; title: string; description: string; videoUrl: string }>
+  >(() =>
+    Object.fromEntries(
+      buildDefaultResolvedReels().map((r) => [
+        r.id,
+        {
+          badge: r.badge,
+          tagline: r.tagline,
+          title: r.title,
+          description: r.description,
+          videoUrl: r.videoUrl,
+        },
+      ]),
+    ),
+  );
+  const [savingReelId, setSavingReelId] = useState<number | null>(null);
+  const [reelErrors, setReelErrors] = useState<Record<number, string>>({});
+
   // Integrations state
   const [settings, setSettings] = useState<IntegrationSettings>(DEFAULT_SETTINGS);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -178,7 +202,7 @@ export const AdminPage: React.FC = () => {
     setDataLoading(true);
     setDataError(null);
     try {
-      const [ord, inst, msg, sub, wait, integ, outbox, logs] = await Promise.all([
+      const [ord, inst, msg, sub, wait, integ, outbox, logs, loadedReels] = await Promise.all([
         adminService.getOrders(100),
         adminService.getInstitutionalEnquiries(),
         adminService.getContactEnquiries(),
@@ -187,6 +211,7 @@ export const AdminPage: React.FC = () => {
         adminService.getIntegrationSettings(),
         adminService.getSheetsOutbox(50),
         adminService.getActivityLogs(20),
+        reelService.getReels(),
       ]);
       setOrders(ord);
       setInstEnquiries(inst);
@@ -196,6 +221,21 @@ export const AdminPage: React.FC = () => {
       setSettings(integ);
       setOutboxEvents(outbox);
       setActivityLogs(logs);
+      setReels(loadedReels);
+      setReelDrafts(
+        Object.fromEntries(
+          loadedReels.map((r) => [
+            r.id,
+            {
+              badge: r.badge,
+              tagline: r.tagline,
+              title: r.title,
+              description: r.description,
+              videoUrl: r.videoUrl,
+            },
+          ]),
+        ),
+      );
 
       // Automatically sync any pending records to Google Sheets when opening Admin
       const pendingOnly = outbox.filter((e) => e.status === "pending");
@@ -317,6 +357,104 @@ export const AdminPage: React.FC = () => {
       setAuthError(getFriendlyFirestoreMessage(err, "Google sign-in was cancelled or failed."));
     } finally {
       setAuthBusy(false);
+    }
+  };
+
+  const updateReelDraft = (
+    id: number,
+    patch: Partial<{ badge: string; tagline: string; title: string; description: string; videoUrl: string }>,
+  ) => {
+    setReelDrafts((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] ?? { badge: "", tagline: "", title: "", description: "", videoUrl: "" }), ...patch },
+    }));
+    setReelErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
+  const handleSaveReel = async (id: number) => {
+    const draft = reelDrafts[id];
+    if (!draft) return;
+    setSavingReelId(id);
+    setReelErrors((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    try {
+      const saved = await adminService.saveReelConfig({ id, ...draft });
+      setReels((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                badge: saved.badge,
+                tagline: saved.tagline,
+                title: saved.title,
+                description: saved.description,
+                videoUrl: saved.videoUrl,
+                isCustom: true,
+              }
+            : r,
+        ),
+      );
+      setReelDrafts((prev) => ({
+        ...prev,
+        [id]: {
+          badge: saved.badge,
+          tagline: saved.tagline,
+          title: saved.title,
+          description: saved.description,
+          videoUrl: saved.videoUrl,
+        },
+      }));
+      showToast(`Saved Reel 0${id + 1}. Changes are now live on the storefront.`);
+    } catch (err) {
+      setReelErrors((prev) => ({
+        ...prev,
+        [id]: getFriendlyFirestoreMessage(err, "Unable to save reel configuration."),
+      }));
+    } finally {
+      setSavingReelId(null);
+    }
+  };
+
+  const handleResetReel = async (id: number) => {
+    setSavingReelId(id);
+    setReelErrors((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    try {
+      await adminService.resetReelConfig(id);
+      const defaults = buildDefaultResolvedReels();
+      const def = defaults.find((r) => r.id === id);
+      if (def) {
+        setReels((prev) => prev.map((r) => (r.id === id ? def : r)));
+        setReelDrafts((prev) => ({
+          ...prev,
+          [id]: {
+            badge: def.badge,
+            tagline: def.tagline,
+            title: def.title,
+            description: def.description,
+            videoUrl: def.videoUrl,
+          },
+        }));
+      }
+      showToast(`Restored Reel 0${id + 1} to defaults.`);
+    } catch (err) {
+      setReelErrors((prev) => ({
+        ...prev,
+        [id]: getFriendlyFirestoreMessage(err, "Unable to reset reel configuration."),
+      }));
+    } finally {
+      setSavingReelId(null);
     }
   };
 
@@ -790,6 +928,7 @@ export const AdminPage: React.FC = () => {
               { id: "institutional", label: `Institutional (${instEnquiries.length})` },
               { id: "messages", label: `Messages & List (${contactEnquiries.length + subscribers.length + waitlistRequests.length})` },
               { id: "catalog", label: `Catalog (${metrics.catalogTotal})` },
+              { id: "reels", label: "Reels (3)" },
               { id: "integrations", label: "Integrations" },
             ] as const
           ).map((item) => (
@@ -1812,6 +1951,221 @@ export const AdminPage: React.FC = () => {
               </div>
             );
           })()}
+
+          {/* RITUAL REELS (ADMIN-ONLY MANAGEMENT) */}
+          {tab === "reels" && (
+            <div className="space-y-6">
+              <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#8A6220]">
+                      Storefront Home · Video Slots
+                    </p>
+                    <h2 className="mt-1 font-serif-display text-[26px] font-normal text-[#12100E]">
+                      Formulations &amp; Botanicals In Real Time
+                    </h2>
+                    <p className="mt-1.5 max-w-2xl text-[13px] leading-[1.6] text-[#575046]">
+                      Only signed-in verified admins can update these 3 storefront video slots. Public
+                      visitors can only play or mute the published reels. Paste a direct{" "}
+                      <code>https://</code> MP4/WebM URL (most reliable on mobile &amp; Safari), a
+                      bundled <code>/image/...</code> path, or leave blank to display the product poster.
+                    </p>
+                  </div>
+                  {settings.driveFolderUrl && settings.driveFolderUrl.startsWith("https://") && (
+                    <a
+                      href={settings.driveFolderUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center border border-[#12100E]/20 px-4 text-[13px] font-medium text-[#12100E] hover:border-[#12100E]"
+                    >
+                      Open KYORP Drive Folder
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {reels.map((reel) => {
+                  const draft = reelDrafts[reel.id] ?? {
+                    badge: reel.badge,
+                    tagline: reel.tagline,
+                    title: reel.title,
+                    description: reel.description,
+                    videoUrl: reel.videoUrl,
+                  };
+                  const poster = catalogService.getProductBySku(reel.defaultPosterSku)?.primaryImage ?? undefined;
+                  let previewUrl = "";
+                  try {
+                    const normalized = normalizeReelVideoUrl(draft.videoUrl);
+                    previewUrl = normalized
+                      ? normalized.startsWith("/")
+                        ? getAssetUrl(normalized)
+                        : normalized
+                      : "";
+                  } catch {
+                    previewUrl = "";
+                  }
+                  const errMsg = reelErrors[reel.id];
+                  const isBusy = savingReelId === reel.id;
+                  const isDriveLink = draft.videoUrl.includes("drive.google.com");
+
+                  return (
+                    <div
+                      key={reel.id}
+                      className="flex flex-col border border-[#12100E]/12 bg-[#FBF8F2]"
+                    >
+                      <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-[#12100E]/10 bg-[#0C0B0A]">
+                        {previewUrl ? (
+                          <video
+                            key={previewUrl}
+                            src={previewUrl}
+                            poster={poster}
+                            controls
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : poster ? (
+                          <img
+                            src={poster}
+                            alt={draft.title}
+                            className="h-full w-full object-cover opacity-85"
+                          />
+                        ) : null}
+                        <span className="absolute left-3 top-3 bg-[#0C0B0A]/80 px-2.5 py-1 text-[11px] font-medium text-[#DFC38D]">
+                          Slot 0{reel.id + 1} · {reel.isCustom ? "Custom" : "Default"}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-1 flex-col gap-3 p-5">
+                        <div>
+                          <label
+                            htmlFor={`reel-video-${reel.id}`}
+                            className="block text-[12px] font-medium text-[#12100E]"
+                          >
+                            Video URL (MP4 / WebM https:// or /image/ path)
+                          </label>
+                          <input
+                            id={`reel-video-${reel.id}`}
+                            type="text"
+                            value={draft.videoUrl}
+                            onChange={(e) => updateReelDraft(reel.id, { videoUrl: e.target.value })}
+                            placeholder="https://... or leave blank for poster only"
+                            className="mt-1 h-10 w-full border border-[#12100E]/20 bg-[#F6F1E7]/60 px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+                          />
+                          {isDriveLink && (
+                            <p className="mt-1 text-[11px] text-[#8A6220]">
+                              Google Drive links are converted automatically; make sure sharing is set
+                              to &ldquo;Anyone with the link&rdquo;. Direct MP4/WebM HTTPS URLs play
+                              most reliably on iOS/Safari.
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`reel-badge-${reel.id}`}
+                            className="block text-[12px] font-medium text-[#12100E]"
+                          >
+                            Badge
+                          </label>
+                          <input
+                            id={`reel-badge-${reel.id}`}
+                            type="text"
+                            maxLength={80}
+                            value={draft.badge}
+                            onChange={(e) => updateReelDraft(reel.id, { badge: e.target.value })}
+                            className="mt-1 h-10 w-full border border-[#12100E]/20 bg-[#F6F1E7]/60 px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`reel-tagline-${reel.id}`}
+                            className="block text-[12px] font-medium text-[#12100E]"
+                          >
+                            Tagline
+                          </label>
+                          <input
+                            id={`reel-tagline-${reel.id}`}
+                            type="text"
+                            maxLength={100}
+                            value={draft.tagline}
+                            onChange={(e) => updateReelDraft(reel.id, { tagline: e.target.value })}
+                            className="mt-1 h-10 w-full border border-[#12100E]/20 bg-[#F6F1E7]/60 px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`reel-title-${reel.id}`}
+                            className="block text-[12px] font-medium text-[#12100E]"
+                          >
+                            Title
+                          </label>
+                          <input
+                            id={`reel-title-${reel.id}`}
+                            type="text"
+                            maxLength={100}
+                            value={draft.title}
+                            onChange={(e) => updateReelDraft(reel.id, { title: e.target.value })}
+                            className="mt-1 h-10 w-full border border-[#12100E]/20 bg-[#F6F1E7]/60 px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`reel-desc-${reel.id}`}
+                            className="block text-[12px] font-medium text-[#12100E]"
+                          >
+                            Description
+                          </label>
+                          <textarea
+                            id={`reel-desc-${reel.id}`}
+                            rows={3}
+                            maxLength={300}
+                            value={draft.description}
+                            onChange={(e) => updateReelDraft(reel.id, { description: e.target.value })}
+                            className="mt-1 w-full border border-[#12100E]/20 bg-[#F6F1E7]/60 px-3 py-2 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+                          />
+                        </div>
+
+                        {errMsg && (
+                          <p role="alert" className="text-[12px] text-[#9A3A2E]">
+                            {errMsg}
+                          </p>
+                        )}
+
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#12100E]/10 pt-3">
+                          {reel.isCustom ? (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleResetReel(reel.id)}
+                              className="h-9 border border-[#12100E]/20 px-3 text-[12px] font-medium text-[#575046] hover:border-[#12100E] hover:text-[#12100E] disabled:opacity-50"
+                            >
+                              Restore Default
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-[#575046]">Using default</span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleSaveReel(reel.id)}
+                            className="h-9 bg-[#B98A3E] px-4 text-[12px] font-medium text-[#12100E] hover:bg-[#DFC38D] disabled:opacity-50"
+                          >
+                            {isBusy ? "Saving..." : `Save Reel 0${reel.id + 1}`}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* INTEGRATIONS */}
           {tab === "integrations" && (
