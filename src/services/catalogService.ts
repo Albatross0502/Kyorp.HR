@@ -1,10 +1,11 @@
+import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { DIVISIONS } from "../data/divisions";
 import { ALL_PRODUCTS, FEATURED_SKUS } from "../data/products";
 import type { Division, Product, ProductStatus, SortOption } from "../types";
 import { filterAndSortProducts, getDivisionProductTypes, searchProducts } from "../utils/catalogLogic";
-import { apiRequest } from "./apiClient";
+import { OperationType, db, handleFirestoreError, testConnection } from "./firebase";
 
-interface LiveCatalogOverride {
+export interface LiveCatalogOverride {
   readonly sku: string;
   readonly status: ProductStatus;
   readonly priceINR: number;
@@ -12,6 +13,7 @@ interface LiveCatalogOverride {
 
 let liveProducts: Product[] = ALL_PRODUCTS.map((p) => ({ ...p }));
 let liveDivisions: Division[] = DIVISIONS.map((d) => ({ ...d }));
+let inflightHydration: Promise<boolean> | null = null;
 
 function recomputeDivisionBounds(products: readonly Product[]): Division[] {
   return DIVISIONS.map((d) => {
@@ -45,19 +47,55 @@ function applyOverrides(items: readonly LiveCatalogOverride[]): void {
 }
 
 export const catalogService = {
-  async hydrateFromServer(): Promise<boolean> {
-    try {
-      const res = await apiRequest<{ ok: true; items: LiveCatalogOverride[] }>(
-        "/api/catalog/live-summary",
-      );
-      if (Array.isArray(res.items) && res.items.length > 0) {
-        applyOverrides(res.items);
-        return true;
+  hydrateFromServer(): Promise<boolean> {
+    if (inflightHydration) return inflightHydration;
+    inflightHydration = (async () => {
+      void testConnection();
+      const path = "catalogOverrides";
+      try {
+        const snap = await getDocs(
+          query(
+            collection(db, path),
+            where("status", "in", ["live", "development"]),
+            limit(500),
+          ),
+        );
+        if (snap.empty) {
+          return false;
+        }
+        const overrides: LiveCatalogOverride[] = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (
+            typeof d.sku === "string" &&
+            (d.status === "live" || d.status === "development") &&
+            typeof d.priceINR === "number"
+          ) {
+            overrides.push({
+              sku: d.sku,
+              status: d.status,
+              priceINR: Math.round(d.priceINR),
+            });
+          }
+        });
+        if (overrides.length > 0) {
+          applyOverrides(overrides);
+          return true;
+        }
+        return false;
+      } catch (error) {
+        // Log structured diagnostics without blocking storefront rendering
+        try {
+          handleFirestoreError(error, OperationType.LIST, path);
+        } catch {
+          // Non-fatal on initial storefront boot
+        }
+        return false;
+      } finally {
+        inflightHydration = null;
       }
-      return false;
-    } catch {
-      return false;
-    }
+    })();
+    return inflightHydration;
   },
 
   applySingleOverride(sku: string, status: ProductStatus, priceINR: number): void {
@@ -88,10 +126,10 @@ export const catalogService = {
     );
   },
 
-  getRelatedProducts(product: Product, limit = 4): Product[] {
+  getRelatedProducts(product: Product, limitCount = 4): Product[] {
     return liveProducts
       .filter((p) => p.divisionId === product.divisionId && p.sku !== product.sku)
-      .slice(0, limit);
+      .slice(0, limitCount);
   },
 
   queryDivisionProducts(
@@ -106,7 +144,7 @@ export const catalogService = {
     return getDivisionProductTypes(liveProducts, divisionId);
   },
 
-  search(query: string, limit = 12): Product[] {
-    return searchProducts(liveProducts, query, limit);
+  search(searchQuery: string, limitCount = 12): Product[] {
+    return searchProducts(liveProducts, searchQuery, limitCount);
   },
 };

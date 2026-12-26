@@ -139,8 +139,8 @@ export const InstitutionalPage: React.FC = () => {
                 Institutional Supply Request
               </h2>
               <p className="mt-1.5 text-[13px] leading-[1.55] text-[#575046]">
-                Submit a structured B2B enquiry directly to the KYORP backend database for our
-                institutional supply team.
+                Submit a structured B2B enquiry directly to KYORP&apos;s institutional desk. Our
+                team reviews every request via the Operations Console.
               </p>
 
               <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">

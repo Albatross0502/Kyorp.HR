@@ -1,25 +1,48 @@
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from "firebase/auth";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
 import type {
-  AdminCapabilityContract,
   AuthSession,
-  AuthUser,
   ContactEnquiryPayload,
   InstitutionalEnquiryPayload,
+  OrderItemPayload,
   OrderRequestPayload,
   ProductStatus,
 } from "../types";
-import { apiRequest } from "./apiClient";
-
-// In-memory Bearer token only (never persisted to localStorage/sessionStorage).
-let memoryToken: string | null = null;
-let memoryUser: AuthUser | null = null;
-let memoryExpiresAt: number | undefined;
-
-export interface AuthStatusResponse {
-  readonly ok: true;
-  readonly adminConfigured: boolean;
-  readonly claimAllowed: boolean;
-  readonly authMode: "env" | "claimed" | "unclaimed";
-}
+import { appsScriptClient, type AppsScriptPingResult } from "./appsScriptClient";
+import { catalogService } from "./catalogService";
+import {
+  FIREBASE_META,
+  OperationType,
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  isBootstrapAdminEmail,
+} from "./firebase";
+import {
+  buildOrderTrackingKey,
+  generateEventId,
+  getFriendlyFirestoreMessage,
+  isValidAppsScriptUrl,
+} from "./firebaseLogic";
 
 export interface AdminOverviewMetrics {
   readonly orders: number;
@@ -33,6 +56,8 @@ export interface AdminOverviewMetrics {
 }
 
 export interface AdminSubscriber {
+  readonly id: string;
+  readonly referenceId: string;
   readonly email: string;
   readonly createdAt: string;
   readonly status: "active" | "unsubscribed";
@@ -51,523 +76,648 @@ export interface AdminProductRow {
   readonly priceINR: number;
 }
 
-function requireToken(): string {
-  const token = authService.getToken();
-  if (!token) {
-    throw new Error("Admin sign-in required.");
+export interface SheetsOutboxEvent {
+  readonly eventId: string;
+  readonly entityType: "order" | "order_status" | "institutional" | "contact" | "newsletter";
+  readonly referenceId: string;
+  readonly status: "pending" | "synced" | "failed";
+  readonly attempts: number;
+  readonly outcome: string | null;
+  readonly lastError: string | null;
+  readonly payload: Record<string, unknown>;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface IntegrationSettings {
+  readonly appsScriptWebhookUrl: string;
+  readonly workbookLabel: string;
+  readonly driveFolderUrl: string;
+  readonly whatsappAlertsEnabled: boolean;
+  readonly lastVerifiedAt?: string;
+}
+
+export interface ActivityLogEntry {
+  readonly id: string;
+  readonly actorEmail: string;
+  readonly action: string;
+  readonly entityType: string;
+  readonly entityId: string;
+  readonly summary: string;
+  readonly createdAt: string;
+}
+
+function tsToIso(value: unknown): string {
+  if (
+    value &&
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof (value as { toDate: () => Date }).toDate === "function"
+  ) {
+    return (value as { toDate: () => Date }).toDate().toISOString();
   }
-  return token;
+  if (typeof value === "string") return value;
+  return new Date().toISOString();
+}
+
+function requireSignedInAdmin(): User {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error("Please sign in with your verified admin Google account.");
+  }
+  return user;
+}
+
+async function checkIsAdminUser(user: User | null): Promise<boolean> {
+  if (!user || !user.emailVerified) return false;
+  if (isBootstrapAdminEmail(user.email)) return true;
+  const path = `admins/${user.uid}`;
+  try {
+    const snap = await getDoc(doc(db, "admins", user.uid));
+    return snap.exists();
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.GET, path);
+    } catch {
+      return false;
+    }
+    return false;
+  }
 }
 
 export const authService = {
-  getSession(): AuthSession {
-    const active = Boolean(memoryToken && memoryExpiresAt && memoryExpiresAt > Date.now());
-    return {
-      authenticated: active,
-      user: active ? memoryUser : null,
-      expiresAt: active ? memoryExpiresAt : undefined,
-      phaseNote: "Backend Bearer authentication is active.",
-    };
+  getFirebaseMeta() {
+    return FIREBASE_META;
   },
 
-  getToken(): string | null {
-    if (memoryToken && memoryExpiresAt && memoryExpiresAt > Date.now()) {
-      return memoryToken;
+  subscribe(callback: (state: { ready: boolean; session: AuthSession; authorized: boolean }) => void): () => void {
+    return onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        callback({
+          ready: true,
+          authorized: false,
+          session: {
+            authenticated: false,
+            user: null,
+            phaseNote: "Firebase Google Auth",
+          },
+        });
+        return;
+      }
+      const authorized = await checkIsAdminUser(user);
+      callback({
+        ready: true,
+        authorized,
+        session: {
+          authenticated: authorized,
+          user: authorized && user.email ? { email: user.email, role: "admin" } : null,
+          phaseNote: authorized
+            ? "Signed in with Firebase Google Auth."
+            : "Account not authorized for admin access.",
+        },
+      });
+    });
+  },
+
+  async signInWithGoogle(): Promise<{ authorized: boolean; email: string | null }> {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+    const authorized = await checkIsAdminUser(user);
+    if (!authorized) {
+      await signOut(auth);
+      throw new Error(
+        `The Google account ${user.email ?? "(unknown)"} is not authorized for KYORP Admin access.`,
+      );
     }
-    return null;
-  },
-
-  async getStatus(): Promise<AuthStatusResponse> {
-    return apiRequest<AuthStatusResponse>("/api/auth/status");
-  },
-
-  async claimAdmin(email: string, password: string): Promise<AuthSession> {
-    const res = await apiRequest<{ ok: true; token: string; expiresAt: number; user: AuthUser }>(
-      "/api/auth/admin/claim",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      },
-    );
-    memoryToken = res.token;
-    memoryUser = res.user;
-    memoryExpiresAt = res.expiresAt;
-    return this.getSession();
-  },
-
-  async login(email: string, password: string): Promise<AuthSession> {
-    const res = await apiRequest<{ ok: true; token: string; expiresAt: number; user: AuthUser }>(
-      "/api/auth/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      },
-    );
-    memoryToken = res.token;
-    memoryUser = res.user;
-    memoryExpiresAt = res.expiresAt;
-    return this.getSession();
+    return { authorized: true, email: user.email };
   },
 
   async logout(): Promise<void> {
-    const token = this.getToken();
-    memoryToken = null;
-    memoryUser = null;
-    memoryExpiresAt = undefined;
-    if (token) {
-      await apiRequest("/api/auth/logout", { method: "POST", token }).catch(() => {});
-    }
+    await signOut(auth);
   },
 };
 
 export const adminService = {
-  getContract(): AdminCapabilityContract {
+  async writeAuditLog(action: string, entityType: string, entityId: string, summary: string): Promise<void> {
+    const user = requireSignedInAdmin();
+    const logId = generateEventId("log");
+    const path = `activityLogs/${logId}`;
+    try {
+      await setDoc(doc(db, "activityLogs", logId), {
+        actorUid: user.uid,
+        actorEmail: user.email ?? "admin@kyorp.in",
+        action: action.slice(0, 80),
+        entityType: entityType.slice(0, 40),
+        entityId: entityId.slice(0, 128),
+        summary: summary.slice(0, 240),
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      try {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      } catch {
+        // Non-blocking audit log error
+      }
+    }
+  },
+
+  computeOverview(
+    orders: readonly OrderRequestPayload[],
+    instEnquiries: readonly InstitutionalEnquiryPayload[],
+    contactEnquiries: readonly ContactEnquiryPayload[],
+    subscribers: readonly AdminSubscriber[],
+  ): AdminOverviewMetrics {
+    const products = catalogService.getAllProducts();
     return {
-      enabled: true,
-      plannedPhase: 3,
+      orders: orders.length,
+      pendingOrders: orders.filter((o) => o.status === "pending").length,
+      orderVolumeINR: orders
+        .filter((o) => o.status !== "cancelled")
+        .reduce((sum, o) => sum + o.totalINR, 0),
+      institutionalEnquiries: instEnquiries.length,
+      contactEnquiries: contactEnquiries.length,
+      newsletterSubscribers: subscribers.filter((s) => s.status === "active").length,
+      catalogTotal: products.length,
+      liveSkus: products.filter((p) => p.status === "live").length,
     };
   },
 
-  async getOverview(): Promise<AdminOverviewMetrics> {
-    const res = await apiRequest<{ ok: true; metrics: AdminOverviewMetrics }>("/api/admin/overview", {
-      token: requireToken(),
-    });
-    return res.metrics;
-  },
-
-  async getOrders(limit = 100): Promise<OrderRequestPayload[]> {
-    const res = await apiRequest<{ ok: true; orders: OrderRequestPayload[] }>(
-      `/api/admin/orders?limit=${Math.min(100, Math.max(1, limit))}`,
-      { token: requireToken() },
-    );
-    return res.orders;
+  async getOrders(limitCount = 100): Promise<OrderRequestPayload[]> {
+    requireSignedInAdmin();
+    const path = "orders";
+    try {
+      const snap = await getDocs(
+        query(collection(db, path), orderBy("createdAt", "desc"), limit(Math.min(100, limitCount))),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          referenceId: String(d.referenceId),
+          createdAt: tsToIso(d.createdAt),
+          updatedAt: tsToIso(d.updatedAt),
+          status: (d.status as OrderRequestPayload["status"]) ?? "pending",
+          submissionMode: "server_saved",
+          currencyPreference: (d.currencyPreference as OrderRequestPayload["currencyPreference"]) ?? "INR",
+          billingCurrency: "INR",
+          customer: {
+            name: String(d.customerName ?? ""),
+            email: String(d.customerEmail ?? ""),
+            phone: String(d.customerPhone ?? ""),
+            address: String(d.shippingAddress ?? ""),
+            ...(typeof d.customerNotes === "string" ? { notes: d.customerNotes } : {}),
+          },
+          items: Array.isArray(d.items) ? (d.items as OrderItemPayload[]) : [],
+          subtotalINR: Number(d.subtotalINR ?? 0),
+          shippingINR: Number(d.shippingINR ?? 0),
+          totalINR: Number(d.totalINR ?? 0),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   },
 
   async updateOrderStatus(
-    referenceId: string,
+    order: OrderRequestPayload,
     status: NonNullable<OrderRequestPayload["status"]>,
   ): Promise<void> {
-    await apiRequest(`/api/admin/orders/${encodeURIComponent(referenceId)}/status`, {
-      method: "PATCH",
-      token: requireToken(),
-      body: JSON.stringify({ status }),
-    });
+    requireSignedInAdmin();
+    const lookupKey = await buildOrderTrackingKey(order.referenceId, order.customer.email);
+    const eventId = generateEventId("order_status");
+    const path = `orders/${order.referenceId}`;
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "orders", order.referenceId), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+      batch.update(doc(db, "orderTracking", lookupKey), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(doc(db, "sheetsOutbox", eventId), {
+        eventId,
+        entityType: "order_status",
+        referenceId: order.referenceId,
+        status: "pending",
+        attempts: 0,
+        payload: { status },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
+      void this.writeAuditLog(
+        "order_status_updated",
+        "order",
+        order.referenceId,
+        `Updated status to ${status}`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
   },
 
   async getInstitutionalEnquiries(): Promise<InstitutionalEnquiryPayload[]> {
-    const res = await apiRequest<{ ok: true; enquiries: InstitutionalEnquiryPayload[] }>(
-      "/api/admin/enquiries/institutional",
-      { token: requireToken() },
-    );
-    return res.enquiries;
+    requireSignedInAdmin();
+    const path = "enquiries";
+    try {
+      const snap = await getDocs(
+        query(
+          collection(db, path),
+          where("kind", "==", "institutional"),
+          orderBy("createdAt", "desc"),
+          limit(100),
+        ),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          referenceId: String(d.referenceId),
+          createdAt: tsToIso(d.createdAt),
+          updatedAt: tsToIso(d.updatedAt),
+          status: (d.status as InstitutionalEnquiryPayload["status"]) ?? "new",
+          submissionMode: "server_saved",
+          organisationName: String(d.organisationName ?? ""),
+          organisationType:
+            (d.organisationType as InstitutionalEnquiryPayload["organisationType"]) ?? "hospitality",
+          contactPerson: String(d.contactName ?? ""),
+          email: String(d.email ?? ""),
+          phone: String(d.phone ?? ""),
+          monthlyVolume: String(d.monthlyVolume ?? ""),
+          requirements: String(d.message ?? ""),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   },
 
   async updateInstitutionalStatus(
     referenceId: string,
     status: NonNullable<InstitutionalEnquiryPayload["status"]>,
   ): Promise<void> {
-    await apiRequest(`/api/admin/enquiries/institutional/${encodeURIComponent(referenceId)}/status`, {
-      method: "PATCH",
-      token: requireToken(),
-      body: JSON.stringify({ status }),
-    });
+    requireSignedInAdmin();
+    const path = `enquiries/${referenceId}`;
+    try {
+      await updateDoc(doc(db, "enquiries", referenceId), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+      void this.writeAuditLog(
+        "institutional_status_updated",
+        "enquiry",
+        referenceId,
+        `Updated institutional status to ${status}`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
   },
 
   async getContactEnquiries(): Promise<ContactEnquiryPayload[]> {
-    const res = await apiRequest<{ ok: true; enquiries: ContactEnquiryPayload[] }>(
-      "/api/admin/enquiries/contact",
-      { token: requireToken() },
-    );
-    return res.enquiries;
+    requireSignedInAdmin();
+    const path = "enquiries";
+    try {
+      const snap = await getDocs(
+        query(
+          collection(db, path),
+          where("kind", "==", "contact"),
+          orderBy("createdAt", "desc"),
+          limit(100),
+        ),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          referenceId: String(d.referenceId),
+          createdAt: tsToIso(d.createdAt),
+          updatedAt: tsToIso(d.updatedAt),
+          status: (d.status as ContactEnquiryPayload["status"]) ?? "new",
+          submissionMode: "server_saved",
+          name: String(d.contactName ?? ""),
+          email: String(d.email ?? ""),
+          phone: String(d.phone ?? ""),
+          topic: (d.topic as ContactEnquiryPayload["topic"]) ?? "general",
+          message: String(d.message ?? ""),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   },
 
   async updateContactStatus(
     referenceId: string,
     status: NonNullable<ContactEnquiryPayload["status"]>,
   ): Promise<void> {
-    await apiRequest(`/api/admin/enquiries/contact/${encodeURIComponent(referenceId)}/status`, {
-      method: "PATCH",
-      token: requireToken(),
-      body: JSON.stringify({ status }),
-    });
+    requireSignedInAdmin();
+    const path = `enquiries/${referenceId}`;
+    try {
+      await updateDoc(doc(db, "enquiries", referenceId), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+      void this.writeAuditLog(
+        "contact_status_updated",
+        "enquiry",
+        referenceId,
+        `Updated contact status to ${status}`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
   },
 
   async getSubscribers(): Promise<AdminSubscriber[]> {
-    const res = await apiRequest<{ ok: true; subscribers: AdminSubscriber[] }>(
-      "/api/admin/newsletter",
-      { token: requireToken() },
-    );
-    return res.subscribers;
+    requireSignedInAdmin();
+    const path = "newsletterSubscribers";
+    try {
+      const snap = await getDocs(
+        query(collection(db, path), orderBy("createdAt", "desc"), limit(150)),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          referenceId: String(d.referenceId ?? ""),
+          email: String(d.email ?? ""),
+          createdAt: tsToIso(d.createdAt),
+          status: (d.status as "active" | "unsubscribed") ?? "active",
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   },
 
-  async getProducts(params: { q?: string; division?: string; limit?: number; offset?: number }): Promise<{
+  getProducts(params: { q?: string; division?: string; limit?: number; offset?: number }): {
     total: number;
     products: AdminProductRow[];
-  }> {
-    const sp = new URLSearchParams();
-    if (params.q) sp.set("q", params.q);
-    if (params.division && params.division !== "all") sp.set("division", params.division);
-    sp.set("limit", String(params.limit ?? 25));
-    sp.set("offset", String(params.offset ?? 0));
-    const res = await apiRequest<{ ok: true; total: number; products: AdminProductRow[] }>(
-      `/api/admin/products?${sp.toString()}`,
-      { token: requireToken() },
-    );
-    return { total: res.total, products: res.products };
+  } {
+    const qLower = (params.q ?? "").trim().toLowerCase();
+    const division = params.division ?? "all";
+    const filtered = catalogService
+      .getAllProducts()
+      .filter((p) => (division === "all" ? true : p.divisionId === division))
+      .filter((p) => {
+        if (!qLower) return true;
+        return (
+          p.sku.toLowerCase().includes(qLower) ||
+          p.name.toLowerCase().includes(qLower) ||
+          p.divisionName.toLowerCase().includes(qLower) ||
+          p.type.toLowerCase().includes(qLower)
+        );
+      });
+    const offset = params.offset ?? 0;
+    const lim = params.limit ?? 30;
+    return {
+      total: filtered.length,
+      products: filtered.slice(offset, offset + lim).map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        skuNum: p.skuNum,
+        name: p.name,
+        formulation: p.formulation,
+        divisionId: p.divisionId,
+        divisionName: p.divisionName,
+        type: p.type,
+        status: p.status,
+        priceINR: p.priceINR,
+      })),
+    };
   },
 
   async updateProduct(
     sku: string,
-    patch: { priceINR?: number; status?: ProductStatus },
-  ): Promise<AdminProductRow> {
-    const res = await apiRequest<{ ok: true; product: AdminProductRow }>(
-      `/api/admin/products/${encodeURIComponent(sku)}`,
-      {
-        method: "PATCH",
-        token: requireToken(),
-        body: JSON.stringify(patch),
-      },
-    );
-    return res.product;
+    patch: { priceINR: number; status: ProductStatus },
+  ): Promise<void> {
+    const user = requireSignedInAdmin();
+    const padded = sku.padStart(3, "0");
+    const priceINR = Math.round(patch.priceINR);
+    if (!Number.isInteger(priceINR) || priceINR < 0 || priceINR > 1000000) {
+      throw new Error("Price must be a whole number between 0 and 1,000,000 INR.");
+    }
+    if (patch.status === "live" && priceINR <= 0) {
+      throw new Error("Live SKUs must have a price greater than ₹0.");
+    }
+    const path = `catalogOverrides/${padded}`;
+    try {
+      await setDoc(doc(db, "catalogOverrides", padded), {
+        sku: padded,
+        priceINR,
+        status: patch.status,
+        updatedBy: user.uid,
+        updatedAt: serverTimestamp(),
+      });
+      catalogService.applySingleOverride(padded, patch.status, priceINR);
+      void this.writeAuditLog(
+        "product_updated",
+        "catalog",
+        padded,
+        `Set SKU ${padded} to ${patch.status} at ₹${priceINR}`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
   },
 
-  async getIntegrationsStatus(): Promise<IntegrationsStatus> {
-    const res = await apiRequest<{ ok: true; integrations: IntegrationsStatus }>(
-      "/api/admin/integrations/status",
-      { token: requireToken() },
-    );
-    return res.integrations;
-  },
-
-  async verifySupabaseConnection(): Promise<SupabaseVerifyReport> {
-    return apiRequest<SupabaseVerifyReport>("/api/admin/integrations/supabase/verify", {
-      method: "POST",
-      token: requireToken(),
-    });
-  },
-
-  async getDriveUnmappedReview(params: {
-    category?: "all" | "named" | "whatsapp" | "unknown" | "unmatched";
-    limit?: number;
-    offset?: number;
-  } = {}): Promise<DriveUnmappedReview> {
-    const sp = new URLSearchParams();
-    if (params.category) sp.set("category", params.category);
-    sp.set("limit", String(params.limit ?? 50));
-    sp.set("offset", String(params.offset ?? 0));
-    return apiRequest<DriveUnmappedReview>(
-      `/api/admin/integrations/drive/unmapped?${sp.toString()}`,
-      { token: requireToken() },
-    );
-  },
-
-  async getDriveSeedPreview(): Promise<DriveSeedPreview> {
-    return apiRequest<DriveSeedPreview>("/api/admin/integrations/drive/seed-preview", {
-      token: requireToken(),
-    });
-  },
-
-  async verifyDriveConnection(): Promise<DriveVerifyReport> {
-    return apiRequest<DriveVerifyReport>("/api/admin/integrations/drive/verify", {
-      method: "POST",
-      token: requireToken(),
-    });
-  },
-
-  async getSheetsOutbox(limit = 20): Promise<SheetsOutboxEvent[]> {
-    const res = await apiRequest<{ ok: true; events: SheetsOutboxEvent[] }>(
-      `/api/admin/integrations/sheets/outbox?limit=${Math.min(100, Math.max(1, limit))}`,
-      { token: requireToken() },
-    );
-    return res.events;
-  },
-
-  async verifySheetsWebhook(): Promise<SheetsVerifyReport> {
-    return apiRequest<SheetsVerifyReport>("/api/admin/integrations/sheets/verify", {
-      method: "POST",
-      token: requireToken(),
-    });
-  },
-
-  async syncSheetsOutbox(): Promise<{
-    processed: number;
-    synced: number;
-    retryScheduled: number;
-    deadLetter: number;
-  }> {
-    const res = await apiRequest<{
-      ok: true;
-      result: {
-        processed: number;
-        synced: number;
-        retryScheduled: number;
-        deadLetter: number;
+  async getIntegrationSettings(): Promise<IntegrationSettings> {
+    requireSignedInAdmin();
+    const path = "settings/integrations";
+    try {
+      const snap = await getDoc(doc(db, "settings", "integrations"));
+      if (!snap.exists()) {
+        return {
+          appsScriptWebhookUrl:
+            "https://script.google.com/macros/s/AKfycbx0SRc26MpOJJHE6YFAmj0CUqJtvWPbxoCTc91R0ltN5_X4RBZRAepGB9GJjyJn7qBF/exec",
+          workbookLabel: "KYORP Operations Sheet",
+          driveFolderUrl: "",
+          whatsappAlertsEnabled: false,
+        };
+      }
+      const d = snap.data();
+      return {
+        appsScriptWebhookUrl: String(d.appsScriptWebhookUrl ?? ""),
+        workbookLabel: String(d.workbookLabel ?? "KYORP Operations Sheet"),
+        driveFolderUrl: String(d.driveFolderUrl ?? ""),
+        whatsappAlertsEnabled: Boolean(d.whatsappAlertsEnabled),
+        lastVerifiedAt: typeof d.lastVerifiedAt === "string" ? d.lastVerifiedAt : undefined,
       };
-    }>("/api/admin/integrations/sheets/sync", {
-      method: "POST",
-      token: requireToken(),
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  },
+
+  async saveIntegrationSettings(settings: IntegrationSettings): Promise<void> {
+    const user = requireSignedInAdmin();
+    const url = settings.appsScriptWebhookUrl.trim();
+    if (url && !isValidAppsScriptUrl(url)) {
+      throw new Error("Google Apps Script URL must start with https://script.google.com/ and end in /exec.");
+    }
+    const driveUrl = settings.driveFolderUrl.trim();
+    if (driveUrl && !driveUrl.startsWith("https://")) {
+      throw new Error("Google Drive folder link must start with https://.");
+    }
+    const path = "settings/integrations";
+    try {
+      await setDoc(doc(db, "settings", "integrations"), {
+        appsScriptWebhookUrl: url.slice(0, 300),
+        workbookLabel: settings.workbookLabel.trim().slice(0, 120),
+        driveFolderUrl: driveUrl.slice(0, 300),
+        whatsappAlertsEnabled: Boolean(settings.whatsappAlertsEnabled),
+        ...(settings.lastVerifiedAt ? { lastVerifiedAt: settings.lastVerifiedAt.slice(0, 64) } : {}),
+        updatedBy: user.uid,
+        updatedAt: serverTimestamp(),
+      });
+      void this.writeAuditLog(
+        "integrations_saved",
+        "settings",
+        "integrations",
+        "Updated Apps Script / Drive settings",
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  async getSheetsOutbox(limitCount = 50): Promise<SheetsOutboxEvent[]> {
+    requireSignedInAdmin();
+    const path = "sheetsOutbox";
+    try {
+      const snap = await getDocs(
+        query(collection(db, path), orderBy("createdAt", "desc"), limit(Math.min(100, limitCount))),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          eventId: String(d.eventId ?? docSnap.id),
+          entityType: d.entityType as SheetsOutboxEvent["entityType"],
+          referenceId: String(d.referenceId ?? ""),
+          status: (d.status as SheetsOutboxEvent["status"]) ?? "pending",
+          attempts: Number(d.attempts ?? 0),
+          outcome: typeof d.outcome === "string" ? d.outcome : null,
+          lastError: typeof d.lastError === "string" ? d.lastError : null,
+          payload: (d.payload as Record<string, unknown>) ?? {},
+          createdAt: tsToIso(d.createdAt),
+          updatedAt: tsToIso(d.updatedAt),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  },
+
+  async verifySheetsWebhook(settings: IntegrationSettings): Promise<AppsScriptPingResult> {
+    const report = await appsScriptClient.ping(settings.appsScriptWebhookUrl);
+    await this.saveIntegrationSettings({
+      ...settings,
+      lastVerifiedAt: report.checkedAt,
     });
-    return res.result;
+    return report;
   },
 
-  async replaySheetsEvent(eventId: string): Promise<{
-    eventId: string;
-    referenceId: string;
-    status: string;
-    outcome?: string;
-    error?: string;
-  }> {
-    const res = await apiRequest<{
-      ok: true;
-      result: {
-        eventId: string;
-        referenceId: string;
-        status: string;
-        outcome?: string;
-        error?: string;
-      };
-    }>(`/api/admin/integrations/sheets/replay/${encodeURIComponent(eventId)}`, {
-      method: "POST",
-      token: requireToken(),
-    });
-    return res.result;
+  async syncPendingOutbox(
+    webhookUrl: string,
+    events: readonly SheetsOutboxEvent[],
+    options: { includeFailed?: boolean } = {},
+  ): Promise<{ processed: number; synced: number; failed: number }> {
+    requireSignedInAdmin();
+    const includeFailed = options.includeFailed ?? true;
+    const pending = events
+      .filter((e) => (includeFailed ? e.status === "pending" || e.status === "failed" : e.status === "pending"))
+      .slice()
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+    let synced = 0;
+    let failed = 0;
+
+    for (const evt of pending) {
+      try {
+        const res = await appsScriptClient.pushOutboxEvent(webhookUrl, {
+          eventId: evt.eventId,
+          entityType: evt.entityType,
+          referenceId: evt.referenceId,
+          payload: evt.payload,
+        });
+        await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
+          status: "synced",
+          attempts: Math.min(50, evt.attempts + 1),
+          outcome: String(res.outcome ?? res.status ?? "synced").slice(0, 64),
+          lastError: "",
+          updatedAt: serverTimestamp(),
+        });
+        synced += 1;
+      } catch (err) {
+        const msg = getFriendlyFirestoreMessage(err, "Sync failed").slice(0, 400);
+        await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
+          status: "failed",
+          attempts: Math.min(50, evt.attempts + 1),
+          lastError: msg,
+          updatedAt: serverTimestamp(),
+        });
+        failed += 1;
+      }
+    }
+
+    return { processed: pending.length, synced, failed };
   },
 
-  async getNotifications(limit = 30): Promise<WhatsAppNotificationEntry[]> {
-    const res = await apiRequest<{ ok: true; notifications: WhatsAppNotificationEntry[] }>(
-      `/api/admin/integrations/notifications?limit=${Math.min(100, Math.max(1, limit))}`,
-      { token: requireToken() },
-    );
-    return res.notifications;
+  async replaySheetsEvent(webhookUrl: string, evt: SheetsOutboxEvent): Promise<{ ok: boolean; message: string }> {
+    requireSignedInAdmin();
+    try {
+      const res = await appsScriptClient.pushOutboxEvent(webhookUrl, {
+        eventId: evt.eventId,
+        entityType: evt.entityType,
+        referenceId: evt.referenceId,
+        payload: evt.payload,
+      });
+      await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
+        status: "synced",
+        attempts: Math.min(50, evt.attempts + 1),
+        outcome: String(res.outcome ?? res.status ?? "synced").slice(0, 64),
+        lastError: "",
+        updatedAt: serverTimestamp(),
+      });
+      return { ok: true, message: `Synced ${evt.referenceId} (${res.outcome ?? "ok"}).` };
+    } catch (err) {
+      const msg = getFriendlyFirestoreMessage(err, "Replay failed").slice(0, 400);
+      await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
+        status: "failed",
+        attempts: Math.min(50, evt.attempts + 1),
+        lastError: msg,
+        updatedAt: serverTimestamp(),
+      });
+      return { ok: false, message: msg };
+    }
   },
 
-  async getWhatsAppTemplates(): Promise<WhatsAppTemplateInfo[]> {
-    const res = await apiRequest<{ ok: true; templates: WhatsAppTemplateInfo[] }>(
-      "/api/admin/integrations/whatsapp/templates",
-      { token: requireToken() },
-    );
-    return res.templates;
+  async sendWhatsAppTest(webhookUrl: string): Promise<string> {
+    requireSignedInAdmin();
+    const res = await appsScriptClient.sendWhatsAppTest(webhookUrl);
+    return res.outcome ?? res.status ?? "sent";
   },
 
-  async verifyWhatsAppConnection(): Promise<WhatsAppVerifyReport> {
-    return apiRequest<WhatsAppVerifyReport>("/api/admin/integrations/whatsapp/verify", {
-      method: "POST",
-      token: requireToken(),
-    });
-  },
-
-  async sendWhatsAppTest(payload?: {
-    recipient?: string;
-    referenceId?: string;
-    reminderText?: string;
-  }): Promise<{
-    ok: true;
-    result: {
-      ok: boolean;
-      mode: string;
-      logId?: number;
-      providerMessageId?: string | null;
-      template?: string;
-    };
-  }> {
-    return apiRequest("/api/admin/integrations/whatsapp/test", {
-      method: "POST",
-      token: requireToken(),
-      body: JSON.stringify(payload ?? {}),
-    });
+  async getActivityLogs(limitCount = 20): Promise<ActivityLogEntry[]> {
+    requireSignedInAdmin();
+    const path = "activityLogs";
+    try {
+      const snap = await getDocs(
+        query(collection(db, path), orderBy("createdAt", "desc"), limit(limitCount)),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          id: docSnap.id,
+          actorEmail: String(d.actorEmail ?? ""),
+          action: String(d.action ?? ""),
+          entityType: String(d.entityType ?? ""),
+          entityId: String(d.entityId ?? ""),
+          summary: String(d.summary ?? ""),
+          createdAt: tsToIso(d.createdAt),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
   },
 };
-
-export interface DriveUnmappedItem {
-  readonly fileName: string;
-  readonly relPath: string;
-  readonly sizeBytes: number;
-  readonly mimeType: string;
-  readonly category: "named" | "whatsapp" | "unknown" | "unmatched";
-  readonly targetFolder: string;
-  readonly suggestedSku: string | null;
-  readonly suggestedName: string | null;
-  readonly suggestedDivisionId: string | null;
-  readonly suggestionConfidence: "exact" | null;
-}
-
-export interface DriveUnmappedReview {
-  readonly ok: true;
-  readonly generatedAt: string | null;
-  readonly counts: {
-    readonly total: number;
-    readonly named: number;
-    readonly whatsapp: number;
-    readonly unknown: number;
-    readonly unmatched: number;
-  };
-  readonly category: "all" | "named" | "whatsapp" | "unknown" | "unmatched";
-  readonly total: number;
-  readonly suggestions: readonly {
-    readonly fileName: string;
-    readonly relPath: string;
-    readonly sku: string;
-    readonly productName: string;
-    readonly divisionId: string;
-    readonly confidence: "exact";
-  }[];
-  readonly items: readonly DriveUnmappedItem[];
-}
-
-export interface DriveSeedPreview {
-  readonly ok: true;
-  readonly generatedAt: string | null;
-  readonly uploadedCount: number;
-  readonly pendingCount: number;
-  readonly pendingSizeMB: number;
-  readonly totalInScope: number;
-  readonly readyToImport: boolean;
-  readonly sql: string;
-}
-
-export interface DriveVerifyReport {
-  readonly ok: true;
-  readonly verified: boolean;
-  readonly checkedAt: string;
-  readonly rootFolderId: string;
-  readonly folderName: string;
-  readonly subfolders: readonly string[];
-  readonly directChildrenCount: number;
-}
-
-export interface SheetsOutboxEvent {
-  readonly eventId: string;
-  readonly entityType: "order" | "order_status" | "institutional" | "contact" | "newsletter";
-  readonly referenceId: string;
-  readonly status: "pending" | "processing" | "synced" | "failed";
-  readonly attempts: number;
-  readonly maxAttempts: number;
-  readonly lastError: string | null;
-  readonly nextRetryAt: string | null;
-  readonly syncedAt: string | null;
-  readonly outcome: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-export interface SheetsVerifyReport {
-  readonly ok: true;
-  readonly verified: boolean;
-  readonly checkedAt: string;
-  readonly status: string;
-  readonly allTabsPresent: boolean;
-  readonly tabs: Record<string, number>;
-}
-
-export interface SupabaseVerifyReport {
-  readonly ok: true;
-  readonly activeStorageBackend: "sqlite" | "supabase";
-  readonly verified: boolean;
-  readonly matchesExpectedCatalog: boolean;
-  readonly checkedAt: string;
-  readonly checks: {
-    readonly divisionsCount: number;
-    readonly productsTotal: number;
-    readonly productsLive: number;
-    readonly productsDev: number;
-    readonly liveMissingPrice: number;
-    readonly divisionSummaryViewRows: number;
-  };
-}
-
-export interface IntegrationsStatus {
-  readonly activeStorageBackend: "sqlite" | "supabase";
-  readonly supabase: {
-    readonly configured: boolean;
-    readonly requestedBackend?: "sqlite" | "supabase";
-    readonly dbUrlConfigured?: boolean;
-    readonly fallbackReason?: string | null;
-    readonly migrationsReady: boolean;
-    readonly requiredEnvVars: readonly string[];
-  };
-  readonly googleDrive: {
-    readonly configured: boolean;
-    readonly rootFolderConfigured?: boolean;
-    readonly tokenConfigured?: boolean;
-    readonly uploadedCount?: number;
-    readonly requiredEnvVars: readonly string[];
-    readonly manifest: {
-      readonly mappedImagesCount: number;
-      readonly unmappedImagesCount: number;
-      readonly videosCount: number;
-      readonly duplicateFilesCount: number;
-      readonly skippedNonMediaCount: number;
-      readonly totalUniqueMediaFiles: number;
-      readonly totalUniqueSizeMB: number;
-    } | null;
-  };
-  readonly googleSheets: {
-    readonly configured: boolean;
-    readonly configError?: string | null;
-    readonly requiredEnvVars: readonly string[];
-    readonly outbox: {
-      readonly pending: number;
-      readonly processing: number;
-      readonly synced: number;
-      readonly failed: number;
-    };
-  };
-  readonly whatsapp: {
-    readonly configured: boolean;
-    readonly accessTokenConfigured?: boolean;
-    readonly phoneNumberIdConfigured?: boolean;
-    readonly businessAccountConfigured?: boolean;
-    readonly adminNotifyConfigured: boolean;
-    readonly webhookVerifyConfigured?: boolean;
-    readonly webhookSecretConfigured?: boolean;
-    readonly webhookConfigured: boolean;
-    readonly apiVersion?: string;
-    readonly templateCount?: number;
-    readonly requiredEnvVars: readonly string[];
-    readonly notifications: {
-      readonly queued: number;
-      readonly sent: number;
-      readonly delivered: number;
-      readonly read: number;
-      readonly failed: number;
-    };
-  };
-}
-
-export interface WhatsAppTemplateInfo {
-  readonly eventType: string;
-  readonly name: string;
-  readonly category: string;
-  readonly languageCode: string;
-  readonly recipientRole: string;
-  readonly paramLabels: readonly string[];
-  readonly submissionBody: string;
-}
-
-export interface WhatsAppVerifyReport {
-  readonly ok: true;
-  readonly verified: boolean;
-  readonly checkedAt: string;
-  readonly apiVersion: string;
-  readonly phoneNumberId: string;
-  readonly displayPhoneNumber: string | null;
-  readonly verifiedName: string | null;
-  readonly qualityRating: string | null;
-}
-
-export interface WhatsAppNotificationEntry {
-  readonly id: number;
-  readonly channel: string;
-  readonly eventType: string;
-  readonly referenceId: string | null;
-  readonly recipient: string;
-  readonly templateName: string;
-  readonly providerMessageId: string | null;
-  readonly status: "queued" | "sent" | "delivered" | "read" | "failed";
-  readonly attempts: number;
-  readonly lastError: string | null;
-  readonly sentAt: string | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-

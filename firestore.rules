@@ -1,0 +1,415 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared Primitives (Phase 3)
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLookupKey(key) {
+      return key is string && key.size() == 64 && key.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidSku(sku) {
+      return sku is string && sku.size() == 3 && sku.matches('^[0-9]{3}$');
+    }
+
+    function isValidOrderRef(ref) {
+      return ref is string && ref.size() == 22 && ref.matches('^KY-ORD-[0-9]{8}-[A-Z0-9]{6}$');
+    }
+
+    function isValidEnquiryRef(ref) {
+      return ref is string && ref.size() >= 22 && ref.size() <= 24 && ref.matches('^KY-(INST|MSG)-[0-9]{8}-[A-Z0-9]{6}$');
+    }
+
+    function isValidSubRef(ref) {
+      return ref is string && ref.size() == 22 && ref.matches('^KY-SUB-[0-9]{8}-[A-Z0-9]{6}$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+    }
+
+    function isValidPhone(val) {
+      return val is string && val.size() >= 7 && val.size() <= 24 && val.matches('^[+\\d\\s().-]{7,24}$');
+    }
+
+    function isValidOptionalPhone(val) {
+      return val is string && val.size() <= 24 && (val.size() == 0 || val.matches('^[+\\d\\s().-]{7,24}$'));
+    }
+
+    function isValidHttpsUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val.size() == 0 || val.matches('^https://.+'));
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hardikgautam.2002@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'sku', 'name', 'quantity', 'unitPriceINR', 'lineTotalINR'])
+        && item.keys().hasOnly(['productId', 'sku', 'name', 'quantity', 'unitPriceINR', 'lineTotalINR'])
+        && item.productId is string && item.productId.size() >= 1 && item.productId.size() <= 64
+        && isValidSku(item.sku)
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 160
+        && item.quantity is int && item.quantity >= 1 && item.quantity <= 999
+        && item.unitPriceINR is int && item.unitPriceINR >= 1 && item.unitPriceINR <= 1000000
+        && item.lineTotalINR is int && item.lineTotalINR == item.unitPriceINR * item.quantity;
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints (Phase 4 — Pillar 2)
+    // ------------------------------------------------------------------
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'displayName', 'createdAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.role in ['admin', 'super_admin']
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCatalogOverride(data, sku) {
+      return data.keys().hasAll(['sku', 'priceINR', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['sku', 'priceINR', 'status', 'updatedBy', 'updatedAt'])
+        && data.sku == sku
+        && isValidSku(data.sku)
+        && data.priceINR is int && data.priceINR >= 0 && data.priceINR <= 1000000
+        && data.status in ['live', 'development']
+        && (data.status != 'live' || data.priceINR > 0)
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data, refId) {
+      return data.keys().hasAll([
+          'referenceId', 'lookupKey', 'status', 'currencyPreference', 'billingCurrency',
+          'customerName', 'customerEmail', 'customerPhone', 'shippingAddress',
+          'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'lookupKey', 'status', 'currencyPreference', 'billingCurrency',
+          'customerName', 'customerEmail', 'customerPhone', 'shippingAddress', 'customerNotes',
+          'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceId == refId
+        && isValidOrderRef(data.referenceId)
+        && isValidLookupKey(data.lookupKey)
+        && data.status in ['pending', 'confirmed', 'packed', 'dispatched', 'delivered', 'cancelled']
+        && data.currencyPreference in ['INR', 'USD', 'GBP']
+        && data.billingCurrency == 'INR'
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && isValidEmail(data.customerEmail)
+        && isValidPhone(data.customerPhone)
+        && data.shippingAddress is string && data.shippingAddress.size() >= 10 && data.shippingAddress.size() <= 500
+        && (!('customerNotes' in data) || (data.customerNotes is string && data.customerNotes.size() <= 500))
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && isValidOrderItem(data.items[0])
+        && data.subtotalINR is int && data.subtotalINR >= 1 && data.subtotalINR <= 50000000
+        && data.shippingINR is int
+        && ((data.subtotalINR >= 1999 && data.shippingINR == 0) || (data.subtotalINR < 1999 && data.shippingINR == 150))
+        && data.totalINR is int && data.totalINR == data.subtotalINR + data.shippingINR
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTracking(data) {
+      return data.keys().hasAll([
+          'referenceId', 'status', 'currencyPreference', 'billingCurrency',
+          'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId', 'status', 'currencyPreference', 'billingCurrency', 'dispatchHint',
+          'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
+        ])
+        && isValidOrderRef(data.referenceId)
+        && data.status in ['pending', 'confirmed', 'packed', 'dispatched', 'delivered', 'cancelled']
+        && data.currencyPreference in ['INR', 'USD', 'GBP']
+        && data.billingCurrency == 'INR'
+        && (!('dispatchHint' in data) || (data.dispatchHint is string && data.dispatchHint.size() <= 80))
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && isValidOrderItem(data.items[0])
+        && data.subtotalINR is int && data.subtotalINR >= 1 && data.subtotalINR <= 50000000
+        && data.shippingINR is int
+        && ((data.subtotalINR >= 1999 && data.shippingINR == 0) || (data.subtotalINR < 1999 && data.shippingINR == 150))
+        && data.totalINR is int && data.totalINR == data.subtotalINR + data.shippingINR
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data, refId) {
+      return data.keys().hasAll(['referenceId', 'kind', 'status', 'contactName', 'email', 'message', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'referenceId', 'kind', 'status', 'organisationName', 'organisationType',
+          'contactName', 'email', 'phone', 'monthlyVolume', 'topic', 'message',
+          'createdAt', 'updatedAt'
+        ])
+        && data.referenceId == refId
+        && isValidEnquiryRef(data.referenceId)
+        && data.kind in ['institutional', 'contact']
+        && (
+          (data.kind == 'institutional'
+            && data.status in ['new', 'reviewing', 'quoted', 'closed']
+            && 'organisationName' in data && data.organisationName is string && data.organisationName.size() >= 2 && data.organisationName.size() <= 160
+            && 'organisationType' in data && data.organisationType in ['hospitality', 'healthcare', 'corporate', 'export', 'distributor', 'private_label']
+            && (!('monthlyVolume' in data) || (data.monthlyVolume is string && data.monthlyVolume.size() <= 120))
+          ) ||
+          (data.kind == 'contact'
+            && data.status in ['new', 'in_progress', 'resolved']
+            && 'topic' in data && data.topic in ['general', 'order', 'clinical', 'press']
+          )
+        )
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 120
+        && isValidEmail(data.email)
+        && (!('phone' in data) || isValidOptionalPhone(data.phone))
+        && data.message is string && data.message.size() >= 8 && data.message.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll(['referenceId', 'email', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['referenceId', 'email', 'status', 'createdAt', 'updatedAt'])
+        && isValidSubRef(data.referenceId)
+        && isValidEmail(data.email)
+        && data.status in ['active', 'unsubscribed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOutboxEvent(data, eventId) {
+      return data.keys().hasAll(['eventId', 'entityType', 'referenceId', 'status', 'attempts', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['eventId', 'entityType', 'referenceId', 'status', 'attempts', 'outcome', 'lastError', 'payload', 'createdAt', 'updatedAt'])
+        && data.eventId == eventId
+        && isValidId(data.eventId)
+        && data.entityType in ['order', 'order_status', 'institutional', 'contact', 'newsletter']
+        && data.referenceId is string && data.referenceId.size() >= 22 && data.referenceId.size() <= 24
+        && data.referenceId.matches('^KY-(ORD|INST|MSG|SUB)-[0-9]{8}-[A-Z0-9]{6}$')
+        && data.status in ['pending', 'synced', 'failed']
+        && data.attempts is int && data.attempts >= 0 && data.attempts <= 50
+        && (!('outcome' in data) || (data.outcome is string && data.outcome.size() <= 64))
+        && (!('lastError' in data) || (data.lastError is string && data.lastError.size() <= 400))
+        && data.payload is map && data.payload.size() <= 25
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIntegrationSettings(data) {
+      return data.keys().hasAll(['appsScriptWebhookUrl', 'workbookLabel', 'driveFolderUrl', 'whatsappAlertsEnabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['appsScriptWebhookUrl', 'workbookLabel', 'driveFolderUrl', 'whatsappAlertsEnabled', 'lastVerifiedAt', 'updatedBy', 'updatedAt'])
+        && isValidHttpsUrlOrEmpty(data.appsScriptWebhookUrl, 300)
+        && data.workbookLabel is string && data.workbookLabel.size() <= 120
+        && isValidHttpsUrlOrEmpty(data.driveFolderUrl, 300)
+        && data.whatsappAlertsEnabled is bool
+        && (!('lastVerifiedAt' in data) || (data.lastVerifiedAt is string && data.lastVerifiedAt.size() <= 64))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'entityType', 'entityId', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'entityType', 'entityId', 'summary', 'createdAt'])
+        && data.actorUid == request.auth.uid
+        && data.actorEmail is string && data.actorEmail.size() >= 5 && data.actorEmail.size() <= 160
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 80
+        && data.entityType is string && data.entityType.size() >= 2 && data.entityType.size() <= 40
+        && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 240))
+        && data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------
+
+    // Admins allowlist (no self-assignment)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming(), uid) && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming(), uid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName']);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Public catalog overrides (non-PII live prices & status)
+    match /catalogOverrides/{sku} {
+      allow get: if isValidSku(sku);
+      allow list: if resource.data.status in ['live', 'development'];
+      allow create: if isValidSku(sku) && isAdmin() && isValidCatalogOverride(incoming(), sku)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidSku(sku) && isAdmin() && isValidCatalogOverride(incoming(), sku)
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['priceINR', 'status', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidSku(sku) && isAdmin();
+    }
+
+    // Orders (PII isolated: admin-only read/update/delete; strict atomic public create)
+    match /orders/{referenceId} {
+      allow get: if isValidOrderRef(referenceId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidOrderRef(referenceId)
+        && isValidOrder(incoming(), referenceId)
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/orderTracking/$(incoming().lookupKey));
+      allow update: if isValidOrderRef(referenceId)
+        && isAdmin()
+        && isValidOrder(incoming(), referenceId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceId == existing().referenceId
+        && incoming().lookupKey == existing().lookupKey
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidOrderRef(referenceId) && isAdmin();
+    }
+
+    // PII-free Order Tracking snapshots (single-doc get only by SHA-256 key; never listable)
+    match /orderTracking/{lookupKey} {
+      allow get: if isValidLookupKey(lookupKey);
+      allow list: if false;
+      allow create: if isValidLookupKey(lookupKey)
+        && isValidOrderTracking(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/orders/$(incoming().referenceId)).data.lookupKey == lookupKey
+        && getAfter(/databases/$(database)/documents/orders/$(incoming().referenceId)).data.totalINR == incoming().totalINR
+        && getAfter(/databases/$(database)/documents/orders/$(incoming().referenceId)).data.status == incoming().status;
+      allow update: if isValidLookupKey(lookupKey)
+        && isAdmin()
+        && isValidOrderTracking(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceId == existing().referenceId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidLookupKey(lookupKey) && isAdmin();
+    }
+
+    // Institutional & Contact enquiries (PII isolated: admin-only read/update/delete; strict public create)
+    match /enquiries/{referenceId} {
+      allow get: if isValidEnquiryRef(referenceId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidEnquiryRef(referenceId)
+        && isValidEnquiry(incoming(), referenceId)
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEnquiryRef(referenceId)
+        && isAdmin()
+        && isValidEnquiry(incoming(), referenceId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceId == existing().referenceId
+        && incoming().kind == existing().kind
+        && incoming().email == existing().email
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidEnquiryRef(referenceId) && isAdmin();
+    }
+
+    // Newsletter subscribers (keyed by SHA-256(email); admin-only read/list/update/delete)
+    match /newsletterSubscribers/{emailHash} {
+      allow get: if isValidLookupKey(emailHash) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidLookupKey(emailHash)
+        && isValidSubscriber(incoming())
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidLookupKey(emailHash)
+        && isAdmin()
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidLookupKey(emailHash) && isAdmin();
+    }
+
+    // Google Sheets / Apps Script sync outbox
+    match /sheetsOutbox/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId)
+        && isValidOutboxEvent(incoming(), eventId)
+        && incoming().status == 'pending'
+        && incoming().attempts == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().entityType == 'order' && existsAfter(/databases/$(database)/documents/orders/$(incoming().referenceId))) ||
+          (incoming().entityType in ['institutional', 'contact'] && existsAfter(/databases/$(database)/documents/enquiries/$(incoming().referenceId))) ||
+          (incoming().entityType == 'newsletter' && 'emailHash' in incoming().payload && isValidLookupKey(incoming().payload.emailHash) && existsAfter(/databases/$(database)/documents/newsletterSubscribers/$(incoming().payload.emailHash))) ||
+          (incoming().entityType == 'order_status' && isAdmin())
+        );
+      allow update: if isValidId(eventId)
+        && isAdmin()
+        && isValidOutboxEvent(incoming(), eventId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().entityType == existing().entityType
+        && incoming().referenceId == existing().referenceId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'attempts', 'outcome', 'lastError', 'updatedAt']);
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Non-secret integration settings (Apps Script URL, workbook label, Drive folder link)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && isAdmin() && isValidIntegrationSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isAdmin() && isValidIntegrationSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'appsScriptWebhookUrl', 'workbookLabel', 'driveFolderUrl', 'whatsappAlertsEnabled', 'lastVerifiedAt', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Append-only audit logs (no update or delete)
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidActivityLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

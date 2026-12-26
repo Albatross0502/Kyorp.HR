@@ -150,7 +150,7 @@ export const OrderTrackPage: React.FC = () => {
               </div>
 
               <div className="mt-4 border-t border-[#12100E]/12 pt-4 text-[13px] text-[#575046]">
-                <strong className="text-[#12100E]">Dispatch Address:</strong> {order.customer.address}
+                <strong className="text-[#12100E]">Dispatch Region:</strong> {order.customer.address}
               </div>
             </div>
           )}

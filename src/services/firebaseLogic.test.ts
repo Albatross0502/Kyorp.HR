@@ -1,0 +1,146 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  BLUEPRINT_PATTERNS,
+  buildOrderSheetsPayload,
+  buildOrderTrackingKey,
+  buildSubscriberKey,
+  computeAuthoritativeOrderDraft,
+  expandOutboxPayloadForAppsScript,
+  generateEventId,
+  generateKyorpRef,
+  isValidAppsScriptUrl,
+} from "./firebaseLogic";
+import type { Product } from "../types";
+
+const SAMPLE_PRODUCTS: Product[] = [
+  {
+    id: "prod-001",
+    sku: "001",
+    skuNum: 1,
+    name: "Kumkumadi Glow Elixir",
+    formulation: "Saffron botanical serum",
+    divisionId: "skin-science",
+    divisionName: "Skin Science",
+    type: "Serum",
+    status: "live",
+    priceINR: 1200,
+    tone: "#1B2A22",
+    images: [],
+    primaryImage: null,
+  },
+  {
+    id: "prod-002",
+    sku: "002",
+    skuNum: 2,
+    name: "Bakuchiol Barrier Cream",
+    formulation: "Clinical phyto-retinol",
+    divisionId: "skin-science",
+    divisionName: "Skin Science",
+    type: "Cream",
+    status: "live",
+    priceINR: 850,
+    tone: "#1B2A22",
+    images: [],
+    primaryImage: null,
+  },
+  {
+    id: "prod-400",
+    sku: "400",
+    skuNum: 400,
+    name: "Upcoming Peptide Gel",
+    formulation: "In R&D",
+    divisionId: "skin-science",
+    divisionName: "Skin Science",
+    type: "Gel",
+    status: "development",
+    priceINR: 0,
+    tone: "#1B2A22",
+    images: [],
+    primaryImage: null,
+  },
+];
+
+test("generateKyorpRef matches blueprint regex for all prefixes", () => {
+  const fixedDate = new Date("2026-12-25T10:00:00Z");
+  assert.match(generateKyorpRef("ORD", fixedDate), BLUEPRINT_PATTERNS.orderRef);
+  assert.match(generateKyorpRef("INST", fixedDate), BLUEPRINT_PATTERNS.enquiryRef);
+  assert.match(generateKyorpRef("MSG", fixedDate), BLUEPRINT_PATTERNS.enquiryRef);
+  assert.match(generateKyorpRef("SUB", fixedDate), BLUEPRINT_PATTERNS.subRef);
+  assert.match(generateEventId("order", fixedDate), BLUEPRINT_PATTERNS.safeId);
+});
+
+test("buildOrderTrackingKey and buildSubscriberKey produce deterministic 64-hex SHA-256 keys", async () => {
+  const k1 = await buildOrderTrackingKey("KY-ORD-20261225-ABC123", "User@Example.com ");
+  const k2 = await buildOrderTrackingKey("ky-ord-20261225-abc123", "user@example.com");
+  const k3 = await buildOrderTrackingKey("KY-ORD-20261225-ABC123", "other@example.com");
+  assert.equal(k1, k2);
+  assert.notEqual(k1, k3);
+  assert.match(k1, BLUEPRINT_PATTERNS.lookupKey);
+
+  const sub1 = await buildSubscriberKey("HARDIK@EXAMPLE.COM ");
+  const sub2 = await buildSubscriberKey("hardik@example.com");
+  assert.equal(sub1, sub2);
+  assert.match(sub1, BLUEPRINT_PATTERNS.lookupKey);
+});
+
+test("computeAuthoritativeOrderDraft enforces INR shipping threshold (₹1999) and blocks dev SKUs", () => {
+  const customer = {
+    name: "Aarav Sharma",
+    email: "aarav@example.com",
+    phone: "+91 98200 12345",
+    address: "12 MG Road, Jaipur, Rajasthan 302001",
+  };
+
+  // Under ₹1999 -> ₹150 shipping
+  const below = computeAuthoritativeOrderDraft([{ sku: "001", qty: 1 }], SAMPLE_PRODUCTS, customer, "INR");
+  assert.equal(below.subtotalINR, 1200);
+  assert.equal(below.shippingINR, 150);
+  assert.equal(below.totalINR, 1350);
+  assert.equal(below.dispatchHint, "PIN 302001");
+  assert.equal(below.billingCurrency, "INR");
+
+  // >= ₹1999 -> free shipping
+  const above = computeAuthoritativeOrderDraft(
+    [
+      { sku: "001", qty: 1 },
+      { sku: "002", qty: 1 },
+    ],
+    SAMPLE_PRODUCTS,
+    customer,
+    "USD",
+  );
+  assert.equal(above.subtotalINR, 2050);
+  assert.equal(above.shippingINR, 0);
+  assert.equal(above.totalINR, 2050);
+
+  // Build Firestore-safe Sheets payload (NO nested arrays!) and verify expansion for Apps Script
+  const sheets = buildOrderSheetsPayload(above, "2026-12-25T10:00:00.000Z");
+  assert.equal(sheets.orderRow.length, 15);
+  assert.equal(sheets.itemRecords.length, 2);
+  assert.equal(Array.isArray(sheets.itemRecords[0]), false);
+  assert.equal(sheets.orderRow[11], 2050);
+
+  const expanded = expandOutboxPayloadForAppsScript(sheets as unknown as Record<string, unknown>);
+  assert.equal(Array.isArray(expanded.itemRows), true);
+  assert.equal((expanded.itemRows as unknown[][]).length, 2);
+  assert.equal("itemRecords" in expanded, false);
+
+  // Development SKU must be rejected
+  assert.throws(() =>
+    computeAuthoritativeOrderDraft([{ sku: "400", qty: 1 }], SAMPLE_PRODUCTS, customer, "INR"),
+  );
+});
+
+test("isValidAppsScriptUrl strictly accepts only Google Apps Script /exec HTTPS URLs", () => {
+  assert.equal(
+    isValidAppsScriptUrl("https://script.google.com/macros/s/AKfycb12345/exec"),
+    true,
+  );
+  assert.equal(
+    isValidAppsScriptUrl("https://script.google.com/u/0/home/projects/1llLj8IyFH/edit"),
+    false,
+  );
+  assert.equal(isValidAppsScriptUrl("http://script.google.com/macros/s/abc/exec"), false);
+  assert.equal(isValidAppsScriptUrl("https://evil.example.com/exec"), false);
+});

@@ -1,0 +1,491 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized operator allowed to access the KYORP Admin Console.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "super_admin"]
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "CatalogOverride": {
+      "title": "CatalogOverride",
+      "description": "Admin-managed live price and availability override for a KYORP SKU.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[0-9]{3}$"
+        },
+        "priceINR": {
+          "type": "integer",
+          "description": "Authoritative unit price in whole INR."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "development"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sku", "priceINR", "status", "updatedBy", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Full customer order request with private contact details (admin-only read).",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 22,
+          "pattern": "^KY-ORD-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "lookupKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled"]
+        },
+        "currencyPreference": {
+          "type": "string",
+          "enum": ["INR", "USD", "GBP"]
+        },
+        "billingCurrency": {
+          "type": "string",
+          "enum": ["INR"]
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[+\\d\\s().-]{7,24}$"
+        },
+        "shippingAddress": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "customerNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded snapshot of ordered SKUs (1 to 30 lines)."
+        },
+        "subtotalINR": {
+          "type": "integer"
+        },
+        "shippingINR": {
+          "type": "integer"
+        },
+        "totalINR": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "lookupKey",
+        "status",
+        "currencyPreference",
+        "billingCurrency",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingAddress",
+        "items",
+        "subtotalINR",
+        "shippingINR",
+        "totalINR",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTrackingSnapshot": {
+      "title": "OrderTrackingSnapshot",
+      "description": "PII-free public tracking projection keyed by SHA-256(referenceId:email).",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 22,
+          "pattern": "^KY-ORD-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled"]
+        },
+        "currencyPreference": {
+          "type": "string",
+          "enum": ["INR", "USD", "GBP"]
+        },
+        "billingCurrency": {
+          "type": "string",
+          "enum": ["INR"]
+        },
+        "dispatchHint": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded snapshot of ordered SKU names and quantities (no PII)."
+        },
+        "subtotalINR": {
+          "type": "integer"
+        },
+        "shippingINR": {
+          "type": "integer"
+        },
+        "totalINR": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "status",
+        "currencyPreference",
+        "billingCurrency",
+        "items",
+        "subtotalINR",
+        "shippingINR",
+        "totalINR",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EnquiryRecord": {
+      "title": "EnquiryRecord",
+      "description": "Institutional B2B or contact concierge enquiry (admin-only read).",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 24,
+          "pattern": "^KY-(INST|MSG)-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["institutional", "contact"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "in_progress", "quoted", "resolved", "closed"]
+        },
+        "organisationName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "organisationType": {
+          "type": "string",
+          "enum": ["hospitality", "healthcare", "corporate", "export", "distributor", "private_label"]
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "monthlyVolume": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "topic": {
+          "type": "string",
+          "enum": ["general", "order", "clinical", "press"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referenceId", "kind", "status", "contactName", "email", "message", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Bulletin subscription keyed by SHA-256 of normalized email.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 24,
+          "pattern": "^KY-SUB-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "unsubscribed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referenceId", "email", "status", "createdAt", "updatedAt"]
+    },
+    "SheetsOutboxEvent": {
+      "title": "SheetsOutboxEvent",
+      "description": "Idempotent event queued for sync to Google Sheets via Google Apps Script Web App.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entityType": {
+          "type": "string",
+          "enum": ["order", "order_status", "institutional", "contact", "newsletter"]
+        },
+        "referenceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^KY-(ORD|INST|MSG|SUB)-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "synced", "failed"]
+        },
+        "attempts": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastError": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "entityType", "referenceId", "status", "attempts", "payload", "createdAt", "updatedAt"]
+    },
+    "IntegrationSettings": {
+      "title": "IntegrationSettings",
+      "description": "Non-secret Apps Script webhook URL and workbook settings (admin-only).",
+      "type": "object",
+      "properties": {
+        "appsScriptWebhookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "workbookLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "driveFolderUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "whatsappAlertsEnabled": {
+          "type": "boolean"
+        },
+        "lastVerifiedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["appsScriptWebhookUrl", "workbookLabel", "driveFolderUrl", "whatsappAlertsEnabled", "updatedBy", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only audit trail for admin actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "entityType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "entityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "action", "entityType", "entityId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin operators linked to Firebase Auth UID."
+    },
+    "/catalogOverrides/{sku}": {
+      "schema": { "$ref": "#/entities/CatalogOverride" },
+      "description": "Publicly readable non-PII live price/status overrides written only by admins."
+    },
+    "/orders/{referenceId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Private customer order requests containing full PII (admin read/update/delete, strict public create)."
+    },
+    "/orderTracking/{lookupKey}": {
+      "schema": { "$ref": "#/entities/OrderTrackingSnapshot" },
+      "description": "PII-free tracking snapshot readable only by single-doc get with exact SHA-256(ref:email) key."
+    },
+    "/enquiries/{referenceId}": {
+      "schema": { "$ref": "#/entities/EnquiryRecord" },
+      "description": "Private institutional B2B and contact concierge enquiries (admin read/update/delete, strict public create)."
+    },
+    "/newsletterSubscribers/{emailHash}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Private newsletter subscriptions keyed by SHA-256(normalized email)."
+    },
+    "/sheetsOutbox/{eventId}": {
+      "schema": { "$ref": "#/entities/SheetsOutboxEvent" },
+      "description": "Google Sheets Apps Script sync queue (admin read/update/delete; atomic public create for storefront events)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/IntegrationSettings" },
+      "description": "Non-secret integration settings such as the Google Apps Script Web App URL (admin only)."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only audit log written by verified admins."
+    }
+  }
+}

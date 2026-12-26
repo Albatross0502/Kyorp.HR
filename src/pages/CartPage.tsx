@@ -108,14 +108,14 @@ export const CartPage: React.FC = () => {
         <div className="mx-auto flex max-w-[1320px] flex-col justify-between gap-4 px-4 sm:flex-row sm:items-end sm:px-6 lg:px-10">
           <div>
             <p className="text-[12px] font-medium tracking-[0.1em] text-[#8A6220]">
-              Concierge Dispatch · Backend Connected
+              Concierge Dispatch · Firebase Connected
             </p>
             <h1 className="mt-2 font-serif-display text-[clamp(2.2rem,4vw,3.2rem)] font-normal text-[#12100E]">
               Order Request Summary
             </h1>
             <p className="mt-2 max-w-2xl text-[15px] text-[#575046]">
-              Submit your curated order request directly to the KYORP database. Pricing is verified
-              on the server; payment collection and courier dispatch are arranged separately.
+              Submit your curated order request directly to KYORP. Totals and shipping rules are
+              validated securely; payment collection and courier dispatch are arranged separately.
             </p>
           </div>
           {detailedItems.length > 0 && (

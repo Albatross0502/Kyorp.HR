@@ -161,8 +161,8 @@ export const ContactPage: React.FC = () => {
                   Send a Message
                 </h2>
                 <p className="mt-1.5 text-[13px] text-[#575046]">
-                  Messages are saved securely to the KYORP database and managed via the Admin
-                  Console. External email/SMS alerts are not yet configured.
+                  Messages are saved securely to Firebase and reviewed directly in the KYORP
+                  Operations Console.
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
