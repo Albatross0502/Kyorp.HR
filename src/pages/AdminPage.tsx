@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, Image as ImageIcon, LogOut, Plus, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Image as ImageIcon, LogOut, Plus, RefreshCw, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import type { AppsScriptPingResult } from "../services/appsScriptClient";
+import { appsScriptClient, type AppsScriptPingResult } from "../services/appsScriptClient";
 import {
   adminService,
   authService,
@@ -26,6 +26,7 @@ import type {
   ProductStatus,
 } from "../types";
 import { formatPriceINR } from "../utils/formatters";
+import { extractDriveFolderId, prepareImageForDriveUpload } from "../utils/imageUpload";
 
 type AdminTab = "overview" | "orders" | "institutional" | "messages" | "catalog" | "integrations";
 
@@ -117,6 +118,8 @@ export const AdminPage: React.FC = () => {
   const [newPhotoUrl, setNewPhotoUrl] = useState("");
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [savingPhotos, setSavingPhotos] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Integrations state
   const [settings, setSettings] = useState<IntegrationSettings>(DEFAULT_SETTINGS);
@@ -437,6 +440,69 @@ export const AdminPage: React.FC = () => {
       setPhotoError(getFriendlyFirestoreMessage(err, "Unable to restore default photos."));
     } finally {
       setSavingPhotos(false);
+    }
+  };
+
+  const handleDirectPhotoUpload = async (files: FileList | null) => {
+    if (!photoModalRow || !files || files.length === 0) return;
+    if (!isValidAppsScriptUrl(settings.appsScriptWebhookUrl)) {
+      setPhotoError("Please configure your Google Apps Script Web App URL under Integrations first.");
+      return;
+    }
+
+    const picked = Array.from(files);
+    const remainingSlots = MAX_PRODUCT_IMAGES - photoDraft.length;
+    if (remainingSlots <= 0) {
+      setPhotoError(`Maximum ${MAX_PRODUCT_IMAGES} photos per product.`);
+      return;
+    }
+    const toUpload = picked.slice(0, remainingSlots);
+    const folderId = extractDriveFolderId(settings.driveFolderUrl);
+
+    setPhotoError(null);
+    const uploadedUrls: string[] = [];
+
+    try {
+      for (let i = 0; i < toUpload.length; i += 1) {
+        const file = toUpload[i];
+        setUploadingPhotos(`Uploading ${i + 1} of ${toUpload.length} to Google Drive...`);
+        const prepared = await prepareImageForDriveUpload(photoModalRow.sku, file);
+        const res = await appsScriptClient.uploadProductPhotoToDrive(settings.appsScriptWebhookUrl, {
+          folderId,
+          fileName: prepared.fileName,
+          mimeType: prepared.mimeType,
+          base64Data: prepared.base64Data,
+        });
+        uploadedUrls.push(res.imageUrl);
+      }
+
+      const nextDraft = [...photoDraft, ...uploadedUrls].slice(0, MAX_PRODUCT_IMAGES);
+      setPhotoDraft(nextDraft);
+
+      // Immediately save to Firebase so mobile uploads are live in one step
+      setUploadingPhotos("Saving to Firebase...");
+      const currentPrice = Number(priceDrafts[photoModalRow.sku] ?? photoModalRow.priceINR);
+      const currentStatus = statusDrafts[photoModalRow.sku] ?? photoModalRow.status;
+      await adminService.updateProductImages(photoModalRow.sku, nextDraft, {
+        priceINR: Math.round(currentPrice),
+        status: currentStatus,
+      });
+      notifyCatalogUpdated();
+      refreshCatalogList();
+      setPhotoModalRow((prev) => (prev ? { ...prev, images: nextDraft, hasCustomImages: true } : prev));
+      showToast(
+        `Uploaded ${uploadedUrls.length} photo${uploadedUrls.length === 1 ? "" : "s"} to Drive & saved live for SKU ${photoModalRow.sku}.`,
+      );
+    } catch (err) {
+      if (uploadedUrls.length > 0) {
+        setPhotoDraft((prev) => [...prev, ...uploadedUrls].slice(0, MAX_PRODUCT_IMAGES));
+      }
+      setPhotoError(getFriendlyFirestoreMessage(err, "Photo upload failed. Please try again."));
+    } finally {
+      setUploadingPhotos(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -1200,9 +1266,42 @@ export const AdminPage: React.FC = () => {
                         </button>
                       </div>
 
+                      {/* Direct Upload to Google Drive */}
+                      <div className="mt-4 border border-dashed border-[#B98A3E]/60 bg-[#EDE5D4]/60 p-4">
+                        <input
+                          ref={fileInputRef}
+                          id="direct-photo-upload"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          multiple
+                          className="sr-only"
+                          onChange={(e) => void handleDirectPhotoUpload(e.target.files)}
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[13px] font-medium text-[#12100E]">
+                              Upload Directly from Phone or Computer
+                            </p>
+                            <p className="mt-0.5 text-[12px] text-[#575046]">
+                              Saves automatically into your Google Drive folder and publishes live to Firebase.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={Boolean(uploadingPhotos) || savingPhotos || photoDraft.length >= MAX_PRODUCT_IMAGES}
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex h-10 items-center gap-2 bg-[#12100E] px-4 text-[13px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22] disabled:opacity-50"
+                          >
+                            <Upload className="h-4 w-4" aria-hidden="true" />
+                            <span>{uploadingPhotos ? uploadingPhotos : "Upload Photo"}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Optional Paste Link */}
                       <div className="mt-4 space-y-2">
-                        <label htmlFor="new-photo-url" className="block text-[13px] font-medium text-[#12100E]">
-                          Add Photo URL or Google Drive Share Link
+                        <label htmlFor="new-photo-url" className="block text-[12px] font-medium text-[#575046]">
+                          Or paste an image URL / Google Drive link
                         </label>
                         <div className="flex flex-wrap gap-2">
                           <input
@@ -1221,17 +1320,14 @@ export const AdminPage: React.FC = () => {
                           />
                           <button
                             type="button"
+                            disabled={Boolean(uploadingPhotos)}
                             onClick={handleAddPhotoUrl}
-                            className="inline-flex h-10 items-center gap-1.5 bg-[#12100E] px-4 text-[13px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22]"
+                            className="inline-flex h-10 items-center gap-1.5 border border-[#12100E]/25 bg-[#F6F1E7] px-4 text-[13px] font-medium text-[#12100E] hover:border-[#12100E] disabled:opacity-50"
                           >
                             <Plus className="h-4 w-4" aria-hidden="true" />
-                            <span>Add Photo</span>
+                            <span>Add Link</span>
                           </button>
                         </div>
-                        <p className="text-[12px] text-[#575046]">
-                          Paste any HTTPS image link or a Google Drive share link (set Drive access to{" "}
-                          <strong>Anyone with the link → Viewer</strong>). Photos save as links in Firebase.
-                        </p>
                       </div>
 
                       {photoError && (

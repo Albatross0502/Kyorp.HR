@@ -7,13 +7,14 @@
  *   3. Click Project Settings (gear icon) -> Script Properties -> Add:
  *        - ADMIN_EMAIL      = hardikgautam.2002@gmail.com
  *        - FIREBASE_API_KEY = (your Firebase web apiKey from firebase-applet-config.json)
+ *        - DRIVE_FOLDER_ID  = 1ijnRILWst3_sOYrZ30Ezxm4CdL1InBIg  (for direct photo uploads)
  *        - SPREADSHEET_ID   = (optional if bound to a Sheet; paste Sheet ID if standalone)
  *      Optional for WhatsApp alerts via Apps Script:
  *        - WHATSAPP_ACCESS_TOKEN       = (Meta permanent token)
  *        - WHATSAPP_PHONE_NUMBER_ID    = (Meta phone number ID)
  *        - WHATSAPP_ADMIN_NOTIFY_NUMBER = (digits with country code, e.g. 9198XXXXXXXX)
  *   4. Select initializeKyorpWorkbook from the toolbar and click Run once (creates all 6 tabs).
- *   5. Click Deploy -> New deployment -> Web app:
+ *   5. Click Deploy -> New deployment -> Web app (or Manage deployments -> Edit -> New version):
  *        - Execute as: Me
  *        - Who has access: Anyone
  *      Copy the Web App URL ending in /exec and paste it into KYORP Admin -> Integrations!
@@ -201,6 +202,56 @@ function doGet() {
   return jsonOut_({ ok: true, service: 'KYORP Firebase + Apps Script Sync', note: 'Use authenticated POST requests.' });
 }
 
+function extractDriveFolderId_(raw) {
+  if (!raw) return '';
+  var s = String(raw).trim();
+  var m = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m && m[1]) return m[1];
+  return /^[a-zA-Z0-9_-]{10,}$/.test(s) ? s : '';
+}
+
+function getDriveFolderId_(fallbackFolderId) {
+  var prop = PropertiesService.getScriptProperties().getProperty('DRIVE_FOLDER_ID');
+  return extractDriveFolderId_(prop) || extractDriveFolderId_(fallbackFolderId) || '1ijnRILWst3_sOYrZ30Ezxm4CdL1InBIg';
+}
+
+function uploadPhotoToDrive_(payload) {
+  var ALLOWED_MIME = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+  var mimeType = String(payload.mimeType || 'image/jpeg').trim().toLowerCase();
+  if (!ALLOWED_MIME[mimeType]) {
+    throw new Error('Only JPG, PNG, or WEBP image uploads are supported.');
+  }
+  var base64Data = String(payload.base64Data || '').replace(/^data:[^;]+;base64,/, '').trim();
+  if (!base64Data) {
+    throw new Error('Empty image data.');
+  }
+  // Cap base64 size (~8 MB text ≈ ~6 MB binary image)
+  if (base64Data.length > 8500000) {
+    throw new Error('Image is too large. Please upload a smaller photo (under 6 MB).');
+  }
+
+  var folderId = getDriveFolderId_(payload.folderId);
+  var folder = DriveApp.getFolderById(folderId);
+  var rawName = String(payload.fileName || ('kyorp-photo-' + new Date().getTime() + ALLOWED_MIME[mimeType]));
+  var safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+  if (!/\.(jpe?g|png|webp)$/i.test(safeName)) {
+    safeName += ALLOWED_MIME[mimeType];
+  }
+
+  var bytes = Utilities.base64Decode(base64Data);
+  var blob = Utilities.newBlob(bytes, mimeType, safeName);
+  var file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var fileId = file.getId();
+  return {
+    ok: true,
+    status: 'uploaded',
+    fileId: fileId,
+    fileName: safeName,
+    imageUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200',
+  };
+}
+
 function doPost(e) {
   try {
     var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
@@ -221,8 +272,14 @@ function doPost(e) {
         allTabsPresent: allTabsPresent,
         tabs: tabs,
         whatsappConfigured: isWhatsAppConfigured_(),
+        driveUploadEnabled: true,
+        driveFolderId: getDriveFolderId_(payload.folderId),
         checkedAt: new Date().toISOString(),
       });
+    }
+
+    if (payload.entityType === 'drive_upload') {
+      return jsonOut_(uploadPhotoToDrive_(payload));
     }
 
     if (payload.entityType === 'whatsapp_test') {

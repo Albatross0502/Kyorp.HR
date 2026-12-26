@@ -130,4 +130,45 @@ export const appsScriptClient = {
       referenceId: "KY-ADMIN-TEST",
     });
   },
+
+  async uploadProductPhotoToDrive(
+    webhookUrl: string,
+    params: {
+      folderId?: string;
+      fileName: string;
+      mimeType: string;
+      base64Data: string;
+    },
+  ): Promise<{ ok: true; fileId: string; fileName: string; imageUrl: string }> {
+    try {
+      const res = await postToAppsScript<{
+        ok: true;
+        fileId: string;
+        fileName: string;
+        imageUrl: string;
+      }>(
+        webhookUrl,
+        {
+          entityType: "drive_upload",
+          ...(params.folderId ? { folderId: params.folderId } : {}),
+          fileName: params.fileName,
+          mimeType: params.mimeType,
+          base64Data: params.base64Data,
+        },
+        30000,
+      );
+      if (!res.imageUrl || typeof res.imageUrl !== "string") {
+        throw new Error("Apps Script did not return an uploaded image link.");
+      }
+      return res;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.toLowerCase().includes("unsupported entitytype")) {
+        throw new Error(
+          "Your Google Apps Script needs the updated code to upload photos directly. Paste the updated KyorpFirebaseSync.gs and deploy a New version.",
+        );
+      }
+      throw err;
+    }
+  },
 };
