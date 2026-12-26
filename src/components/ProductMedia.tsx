@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BRAND_LOGO_PATH, getAssetUrl } from "../data/imageMap";
 
 interface BrandLogoProps {
@@ -149,6 +149,10 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
   priority = false,
 }) => {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
 
   if (!src || imgError) {
     return (

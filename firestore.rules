@@ -101,12 +101,21 @@ service cloud.firestore {
 
     function isValidCatalogOverride(data, sku) {
       return data.keys().hasAll(['sku', 'priceINR', 'status', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['sku', 'priceINR', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['sku', 'priceINR', 'status', 'imageUrls', 'updatedBy', 'updatedAt'])
         && data.sku == sku
         && isValidSku(data.sku)
         && data.priceINR is int && data.priceINR >= 0 && data.priceINR <= 1000000
         && data.status in ['live', 'development']
         && (data.status != 'live' || data.priceINR > 0)
+        && (!('imageUrls' in data) || (
+          data.imageUrls is list
+          && data.imageUrls.size() <= 24
+          && (data.imageUrls.size() == 0 || (
+            data.imageUrls[0] is string
+            && data.imageUrls[0].size() >= 1
+            && data.imageUrls[0].size() <= 500
+          ))
+        ))
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
         && data.updatedAt is timestamp;
     }
@@ -273,7 +282,7 @@ service cloud.firestore {
       allow update: if isValidSku(sku) && isAdmin() && isValidCatalogOverride(incoming(), sku)
         && incoming().updatedBy == request.auth.uid
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['priceINR', 'status', 'updatedBy', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['priceINR', 'status', 'imageUrls', 'updatedBy', 'updatedAt']);
       allow delete: if isValidSku(sku) && isAdmin();
     }
 

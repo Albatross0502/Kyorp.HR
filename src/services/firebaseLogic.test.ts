@@ -10,6 +10,7 @@ import {
   generateEventId,
   generateKyorpRef,
   isValidAppsScriptUrl,
+  normalizeProductImageUrl,
 } from "./firebaseLogic";
 import type { Product } from "../types";
 
@@ -143,4 +144,24 @@ test("isValidAppsScriptUrl strictly accepts only Google Apps Script /exec HTTPS 
   );
   assert.equal(isValidAppsScriptUrl("http://script.google.com/macros/s/abc/exec"), false);
   assert.equal(isValidAppsScriptUrl("https://evil.example.com/exec"), false);
+});
+
+test("normalizeProductImageUrl accepts https/bundled paths, converts Drive links, and rejects unsafe schemes", () => {
+  assert.equal(normalizeProductImageUrl("/image/SERUM.jpeg"), "/image/SERUM.jpeg");
+  assert.equal(
+    normalizeProductImageUrl("https://cdn.example.com/photo.jpg"),
+    "https://cdn.example.com/photo.jpg",
+  );
+  assert.equal(
+    normalizeProductImageUrl("https://drive.google.com/file/d/1AbCdEf_123-xyz/view?usp=sharing"),
+    "https://drive.google.com/thumbnail?id=1AbCdEf_123-xyz&sz=w1200",
+  );
+  assert.equal(
+    normalizeProductImageUrl("https://drive.google.com/open?id=9ZyXwV_456"),
+    "https://drive.google.com/thumbnail?id=9ZyXwV_456&sz=w1200",
+  );
+  assert.throws(() => normalizeProductImageUrl("http://example.com/photo.jpg"));
+  assert.throws(() => normalizeProductImageUrl("data:image/png;base64,AAAA"));
+  assert.throws(() => normalizeProductImageUrl("javascript:alert(1)"));
+  assert.throws(() => normalizeProductImageUrl("   "));
 });

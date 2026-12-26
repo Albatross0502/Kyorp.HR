@@ -6,6 +6,7 @@ import {
 } from "firebase/auth";
 import {
   collection,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -38,10 +39,15 @@ import {
   isBootstrapAdminEmail,
 } from "./firebase";
 import {
+  MAX_PRODUCT_IMAGES,
+  buildOrderSheetsPayload,
   buildOrderTrackingKey,
+  extractDispatchHint,
   generateEventId,
   getFriendlyFirestoreMessage,
   isValidAppsScriptUrl,
+  normalizeProductImageUrl,
+  type ComputedOrderDraft,
 } from "./firebaseLogic";
 
 export interface AdminOverviewMetrics {
@@ -74,6 +80,8 @@ export interface AdminProductRow {
   readonly type: string;
   readonly status: ProductStatus;
   readonly priceINR: number;
+  readonly images: readonly string[];
+  readonly hasCustomImages: boolean;
 }
 
 export interface SheetsOutboxEvent {
@@ -483,6 +491,8 @@ export const adminService = {
         type: p.type,
         status: p.status,
         priceINR: p.priceINR,
+        images: p.images,
+        hasCustomImages: catalogService.hasCustomImages(p.sku),
       })),
     };
   },
@@ -502,13 +512,17 @@ export const adminService = {
     }
     const path = `catalogOverrides/${padded}`;
     try {
-      await setDoc(doc(db, "catalogOverrides", padded), {
-        sku: padded,
-        priceINR,
-        status: patch.status,
-        updatedBy: user.uid,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(
+        doc(db, "catalogOverrides", padded),
+        {
+          sku: padded,
+          priceINR,
+          status: patch.status,
+          updatedBy: user.uid,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
       catalogService.applySingleOverride(padded, patch.status, priceINR);
       void this.writeAuditLog(
         "product_updated",
@@ -521,17 +535,89 @@ export const adminService = {
     }
   },
 
+  async updateProductImages(
+    sku: string,
+    imageUrls: readonly string[] | null,
+    currentState: { priceINR: number; status: ProductStatus },
+  ): Promise<string[] | null> {
+    const user = requireSignedInAdmin();
+    const padded = sku.padStart(3, "0");
+    const priceINR = Math.round(currentState.priceINR);
+    if (!Number.isInteger(priceINR) || priceINR < 0 || priceINR > 1000000) {
+      throw new Error("Price must be a whole number between 0 and 1,000,000 INR.");
+    }
+    if (currentState.status === "live" && priceINR <= 0) {
+      throw new Error("Live SKUs must have a price greater than ₹0 before saving photos.");
+    }
+
+    const path = `catalogOverrides/${padded}`;
+    const docRef = doc(db, "catalogOverrides", padded);
+
+    try {
+      if (imageUrls === null) {
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          await updateDoc(docRef, {
+            priceINR,
+            status: currentState.status,
+            imageUrls: deleteField(),
+            updatedBy: user.uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        catalogService.applySingleOverride(padded, currentState.status, priceINR, null);
+        void this.writeAuditLog(
+          "product_images_reset",
+          "catalog",
+          padded,
+          `Reset photos for SKU ${padded} to defaults`,
+        );
+        return null;
+      }
+
+      if (imageUrls.length > MAX_PRODUCT_IMAGES) {
+        throw new Error(`Each product supports up to ${MAX_PRODUCT_IMAGES} photos.`);
+      }
+      const cleaned = imageUrls.map((u) => normalizeProductImageUrl(u));
+
+      await setDoc(
+        docRef,
+        {
+          sku: padded,
+          priceINR,
+          status: currentState.status,
+          imageUrls: cleaned,
+          updatedBy: user.uid,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+      catalogService.applySingleOverride(padded, currentState.status, priceINR, cleaned);
+      void this.writeAuditLog(
+        "product_images_updated",
+        "catalog",
+        padded,
+        `Saved ${cleaned.length} photo(s) for SKU ${padded}`,
+      );
+      return cleaned;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
   async getIntegrationSettings(): Promise<IntegrationSettings> {
     requireSignedInAdmin();
     const path = "settings/integrations";
     try {
       const snap = await getDoc(doc(db, "settings", "integrations"));
+      const defaultDriveUrl =
+        "https://drive.google.com/drive/folders/1ijnRILWst3_sOYrZ30Ezxm4CdL1InBIg?usp=drive_link";
       if (!snap.exists()) {
         return {
           appsScriptWebhookUrl:
             "https://script.google.com/macros/s/AKfycbx0SRc26MpOJJHE6YFAmj0CUqJtvWPbxoCTc91R0ltN5_X4RBZRAepGB9GJjyJn7qBF/exec",
           workbookLabel: "KYORP Operations Sheet",
-          driveFolderUrl: "",
+          driveFolderUrl: defaultDriveUrl,
           whatsappAlertsEnabled: false,
         };
       }
@@ -539,7 +625,7 @@ export const adminService = {
       return {
         appsScriptWebhookUrl: String(d.appsScriptWebhookUrl ?? ""),
         workbookLabel: String(d.workbookLabel ?? "KYORP Operations Sheet"),
-        driveFolderUrl: String(d.driveFolderUrl ?? ""),
+        driveFolderUrl: String(d.driveFolderUrl || defaultDriveUrl),
         whatsappAlertsEnabled: Boolean(d.whatsappAlertsEnabled),
         lastVerifiedAt: typeof d.lastVerifiedAt === "string" ? d.lastVerifiedAt : undefined,
       };
@@ -616,6 +702,60 @@ export const adminService = {
     return report;
   },
 
+  async ensureOrderRowInSheet(webhookUrl: string, referenceId: string): Promise<void> {
+    const snap = await getDoc(doc(db, "orders", referenceId));
+    if (!snap.exists()) {
+      throw new Error(`Order ${referenceId} is no longer in Firestore.`);
+    }
+    const d = snap.data();
+    const shippingAddress = String(d.shippingAddress ?? "");
+    const draft: ComputedOrderDraft = {
+      referenceId: String(d.referenceId ?? referenceId),
+      currencyPreference: (d.currencyPreference as OrderRequestPayload["currencyPreference"]) ?? "INR",
+      billingCurrency: "INR",
+      customerName: String(d.customerName ?? ""),
+      customerEmail: String(d.customerEmail ?? ""),
+      customerPhone: String(d.customerPhone ?? ""),
+      shippingAddress,
+      ...(typeof d.customerNotes === "string" && d.customerNotes ? { customerNotes: d.customerNotes } : {}),
+      dispatchHint: extractDispatchHint(shippingAddress),
+      items: Array.isArray(d.items) ? (d.items as OrderItemPayload[]) : [],
+      subtotalINR: Number(d.subtotalINR ?? 0),
+      shippingINR: Number(d.shippingINR ?? 0),
+      totalINR: Number(d.totalINR ?? 0),
+    };
+    const sheetsPayload = buildOrderSheetsPayload(draft, tsToIso(d.createdAt));
+    await appsScriptClient.pushOutboxEvent(webhookUrl, {
+      eventId: generateEventId("order_heal"),
+      entityType: "order",
+      referenceId: draft.referenceId,
+      payload: sheetsPayload,
+    });
+  },
+
+  async pushWithOrderSelfHeal(webhookUrl: string, evt: SheetsOutboxEvent) {
+    try {
+      return await appsScriptClient.pushOutboxEvent(webhookUrl, {
+        eventId: evt.eventId,
+        entityType: evt.entityType,
+        referenceId: evt.referenceId,
+        payload: evt.payload,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (evt.entityType === "order_status" && msg.includes("Order reference not found")) {
+        await this.ensureOrderRowInSheet(webhookUrl, evt.referenceId);
+        return appsScriptClient.pushOutboxEvent(webhookUrl, {
+          eventId: evt.eventId,
+          entityType: evt.entityType,
+          referenceId: evt.referenceId,
+          payload: evt.payload,
+        });
+      }
+      throw err;
+    }
+  },
+
   async syncPendingOutbox(
     webhookUrl: string,
     events: readonly SheetsOutboxEvent[],
@@ -633,12 +773,7 @@ export const adminService = {
 
     for (const evt of pending) {
       try {
-        const res = await appsScriptClient.pushOutboxEvent(webhookUrl, {
-          eventId: evt.eventId,
-          entityType: evt.entityType,
-          referenceId: evt.referenceId,
-          payload: evt.payload,
-        });
+        const res = await this.pushWithOrderSelfHeal(webhookUrl, evt);
         await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
           status: "synced",
           attempts: Math.min(50, evt.attempts + 1),
@@ -665,12 +800,7 @@ export const adminService = {
   async replaySheetsEvent(webhookUrl: string, evt: SheetsOutboxEvent): Promise<{ ok: boolean; message: string }> {
     requireSignedInAdmin();
     try {
-      const res = await appsScriptClient.pushOutboxEvent(webhookUrl, {
-        eventId: evt.eventId,
-        entityType: evt.entityType,
-        referenceId: evt.referenceId,
-        payload: evt.payload,
-      });
+      const res = await this.pushWithOrderSelfHeal(webhookUrl, evt);
       await updateDoc(doc(db, "sheetsOutbox", evt.eventId), {
         status: "synced",
         attempts: Math.min(50, evt.attempts + 1),

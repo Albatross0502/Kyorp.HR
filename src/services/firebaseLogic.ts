@@ -322,6 +322,45 @@ export function isValidAppsScriptUrl(url: string): boolean {
   }
 }
 
+export const MAX_PRODUCT_IMAGES = 24;
+export const MAX_PRODUCT_IMAGE_URL_LEN = 500;
+
+/**
+ * Validates a product photo URL for Firestore storage (https:// or bundled /image/ path).
+ * Rejects javascript:, data:, http:, and oversized URLs. Automatically converts Google Drive
+ * share links into direct high-resolution thumbnail URLs so pasted Drive links render inline.
+ */
+export function normalizeProductImageUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error("Please paste an image URL.");
+  }
+  if (trimmed.length > MAX_PRODUCT_IMAGE_URL_LEN) {
+    throw new Error(`Image URL must be ${MAX_PRODUCT_IMAGE_URL_LEN} characters or fewer.`);
+  }
+  if (trimmed.startsWith("/image/")) {
+    return trimmed;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Please enter a valid https:// image URL or Google Drive share link.");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Only https:// image links are allowed.");
+  }
+  if (parsed.hostname === "drive.google.com") {
+    const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const idParam = parsed.searchParams.get("id");
+    const fileId = fileMatch?.[1] ?? (idParam && /^[a-zA-Z0-9_-]+$/.test(idParam) ? idParam : null);
+    if (fileId) {
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
+    }
+  }
+  return parsed.toString();
+}
+
 export function getFriendlyFirestoreMessage(error: unknown, fallback: string): string {
   const raw = error instanceof Error ? error.message : String(error);
   if (raw.toLowerCase().includes("quota exceeded")) {

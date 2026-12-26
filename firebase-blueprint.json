@@ -52,6 +52,10 @@
           "type": "string",
           "enum": ["live", "development"]
         },
+        "imageUrls": {
+          "type": "array",
+          "description": "Optional authoritative list of product photo URLs (https:// or bundled /image/ paths, max 24 items)."
+        },
         "updatedBy": {
           "type": "string",
           "minLength": 1,

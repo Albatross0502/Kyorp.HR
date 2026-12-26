@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Download, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Image as ImageIcon, LogOut, Plus, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import type { AppsScriptPingResult } from "../services/appsScriptClient";
 import {
@@ -12,7 +12,12 @@ import {
   type SheetsOutboxEvent,
 } from "../services/authService";
 import { catalogService } from "../services/catalogService";
-import { getFriendlyFirestoreMessage, isValidAppsScriptUrl } from "../services/firebaseLogic";
+import {
+  MAX_PRODUCT_IMAGES,
+  getFriendlyFirestoreMessage,
+  isValidAppsScriptUrl,
+  normalizeProductImageUrl,
+} from "../services/firebaseLogic";
 import type {
   AuthSession,
   ContactEnquiryPayload,
@@ -67,7 +72,7 @@ const DEFAULT_SETTINGS: IntegrationSettings = {
   appsScriptWebhookUrl:
     "https://script.google.com/macros/s/AKfycbx0SRc26MpOJJHE6YFAmj0CUqJtvWPbxoCTc91R0ltN5_X4RBZRAepGB9GJjyJn7qBF/exec",
   workbookLabel: "KYORP Operations Sheet",
-  driveFolderUrl: "",
+  driveFolderUrl: "https://drive.google.com/drive/folders/1ijnRILWst3_sOYrZ30Ezxm4CdL1InBIg?usp=drive_link",
   whatsappAlertsEnabled: false,
 };
 
@@ -96,13 +101,22 @@ export const AdminPage: React.FC = () => {
   const [orderSearch, setOrderSearch] = useState("");
 
   // Catalog editor state
+  const CATALOG_PAGE_SIZE = 30;
   const [catalogQuery, setCatalogQuery] = useState("");
   const [catalogDivision, setCatalogDivision] = useState("all");
+  const [catalogPage, setCatalogPage] = useState(0);
   const [catalogRows, setCatalogRows] = useState<AdminProductRow[]>([]);
   const [catalogTotal, setCatalogTotal] = useState(0);
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [statusDrafts, setStatusDrafts] = useState<Record<string, ProductStatus>>({});
   const [savingSku, setSavingSku] = useState<string | null>(null);
+
+  // Photo manager modal state
+  const [photoModalRow, setPhotoModalRow] = useState<AdminProductRow | null>(null);
+  const [photoDraft, setPhotoDraft] = useState<string[]>([]);
+  const [newPhotoUrl, setNewPhotoUrl] = useState("");
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [savingPhotos, setSavingPhotos] = useState(false);
 
   // Integrations state
   const [settings, setSettings] = useState<IntegrationSettings>(DEFAULT_SETTINGS);
@@ -128,8 +142,8 @@ export const AdminPage: React.FC = () => {
     const res = adminService.getProducts({
       q: catalogQuery.trim(),
       division: catalogDivision,
-      limit: 30,
-      offset: 0,
+      limit: CATALOG_PAGE_SIZE,
+      offset: catalogPage * CATALOG_PAGE_SIZE,
     });
     setCatalogRows(res.products);
     setCatalogTotal(res.total);
@@ -141,7 +155,7 @@ export const AdminPage: React.FC = () => {
     }
     setPriceDrafts(nextPrices);
     setStatusDrafts(nextStatuses);
-  }, [catalogQuery, catalogDivision]);
+  }, [catalogQuery, catalogDivision, catalogPage]);
 
   const autoSyncingRef = useRef(false);
 
@@ -209,7 +223,7 @@ export const AdminPage: React.FC = () => {
     if (session.authenticated) {
       refreshCatalogList();
     }
-  }, [session.authenticated, catalogQuery, catalogDivision, refreshCatalogList]);
+  }, [session.authenticated, catalogQuery, catalogDivision, catalogPage, refreshCatalogList]);
 
   const metrics = useMemo(
     () => adminService.computeOverview(orders, instEnquiries, contactEnquiries, subscribers),
@@ -339,6 +353,90 @@ export const AdminPage: React.FC = () => {
       showToast(getFriendlyFirestoreMessage(err, `Unable to update SKU ${sku}.`));
     } finally {
       setSavingSku(null);
+    }
+  };
+
+  const openPhotoManager = (row: AdminProductRow) => {
+    setPhotoModalRow(row);
+    setPhotoDraft([...row.images]);
+    setNewPhotoUrl("");
+    setPhotoError(null);
+  };
+
+  const handleAddPhotoUrl = () => {
+    setPhotoError(null);
+    if (photoDraft.length >= MAX_PRODUCT_IMAGES) {
+      setPhotoError(`Maximum ${MAX_PRODUCT_IMAGES} photos per product.`);
+      return;
+    }
+    try {
+      const normalized = normalizeProductImageUrl(newPhotoUrl);
+      if (photoDraft.includes(normalized)) {
+        setPhotoError("That photo is already added.");
+        return;
+      }
+      setPhotoDraft((prev) => [...prev, normalized]);
+      setNewPhotoUrl("");
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : "Invalid image URL.");
+    }
+  };
+
+  const handleRemovePhoto = (index: number) => {
+    setPhotoDraft((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleMakeCoverPhoto = (index: number) => {
+    if (index <= 0) return;
+    setPhotoDraft((prev) => {
+      const copy = [...prev];
+      const [picked] = copy.splice(index, 1);
+      if (picked !== undefined) copy.unshift(picked);
+      return copy;
+    });
+  };
+
+  const handleSavePhotos = async () => {
+    if (!photoModalRow) return;
+    setSavingPhotos(true);
+    setPhotoError(null);
+    try {
+      const currentPrice = Number(priceDrafts[photoModalRow.sku] ?? photoModalRow.priceINR);
+      const currentStatus = statusDrafts[photoModalRow.sku] ?? photoModalRow.status;
+      await adminService.updateProductImages(photoModalRow.sku, photoDraft, {
+        priceINR: Math.round(currentPrice),
+        status: currentStatus,
+      });
+      notifyCatalogUpdated();
+      refreshCatalogList();
+      setPhotoModalRow(null);
+      showToast(`Saved ${photoDraft.length} photo${photoDraft.length === 1 ? "" : "s"} for SKU ${photoModalRow.sku}.`);
+    } catch (err) {
+      setPhotoError(getFriendlyFirestoreMessage(err, "Unable to save photos."));
+    } finally {
+      setSavingPhotos(false);
+    }
+  };
+
+  const handleResetPhotos = async () => {
+    if (!photoModalRow) return;
+    setSavingPhotos(true);
+    setPhotoError(null);
+    try {
+      const currentPrice = Number(priceDrafts[photoModalRow.sku] ?? photoModalRow.priceINR);
+      const currentStatus = statusDrafts[photoModalRow.sku] ?? photoModalRow.status;
+      await adminService.updateProductImages(photoModalRow.sku, null, {
+        priceINR: Math.round(currentPrice),
+        status: currentStatus,
+      });
+      notifyCatalogUpdated();
+      refreshCatalogList();
+      setPhotoModalRow(null);
+      showToast(`Restored default photos for SKU ${photoModalRow.sku}.`);
+    } catch (err) {
+      setPhotoError(getFriendlyFirestoreMessage(err, "Unable to restore default photos."));
+    } finally {
+      setSavingPhotos(false);
     }
   };
 
@@ -915,99 +1013,322 @@ export const AdminPage: React.FC = () => {
           )}
 
           {/* CATALOG */}
-          {tab === "catalog" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  type="search"
-                  value={catalogQuery}
-                  onChange={(e) => setCatalogQuery(e.target.value)}
-                  placeholder="Search SKU or formulation..."
-                  className="h-10 w-full max-w-xs border border-[#12100E]/20 bg-[#FBF8F2] px-3.5 text-[14px] focus:border-[#B98A3E] focus:outline-none"
-                />
-                <select
-                  aria-label="Filter by division"
-                  value={catalogDivision}
-                  onChange={(e) => setCatalogDivision(e.target.value)}
-                  className="h-10 border border-[#12100E]/20 bg-[#FBF8F2] px-3 text-[14px] focus:border-[#B98A3E] focus:outline-none"
-                >
-                  <option value="all">All 15 Divisions</option>
-                  {divisions.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.num} · {d.name}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-[13px] text-[#575046]">
-                  Showing {catalogRows.length} of {catalogTotal} · Overrides stored in Firebase Firestore
-                </span>
-              </div>
+          {tab === "catalog" && (() => {
+            const totalPages = Math.max(1, Math.ceil(catalogTotal / CATALOG_PAGE_SIZE));
+            const rangeStart = catalogTotal === 0 ? 0 : catalogPage * CATALOG_PAGE_SIZE + 1;
+            const rangeEnd = Math.min(catalogTotal, catalogPage * CATALOG_PAGE_SIZE + catalogRows.length);
+            return (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="search"
+                    value={catalogQuery}
+                    onChange={(e) => {
+                      setCatalogQuery(e.target.value);
+                      setCatalogPage(0);
+                    }}
+                    placeholder="Search SKU or formulation..."
+                    className="h-10 w-full max-w-xs border border-[#12100E]/20 bg-[#FBF8F2] px-3.5 text-[14px] focus:border-[#B98A3E] focus:outline-none"
+                  />
+                  <select
+                    aria-label="Filter by division"
+                    value={catalogDivision}
+                    onChange={(e) => {
+                      setCatalogDivision(e.target.value);
+                      setCatalogPage(0);
+                    }}
+                    className="h-10 border border-[#12100E]/20 bg-[#FBF8F2] px-3 text-[14px] focus:border-[#B98A3E] focus:outline-none"
+                  >
+                    <option value="all">All 15 Divisions</option>
+                    {divisions.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.num} · {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-[13px] text-[#575046] tabular-nums">
+                    Showing {rangeStart}–{rangeEnd} of {catalogTotal} · Stored in Firebase Firestore
+                  </span>
+                </div>
 
-              <div className="overflow-x-auto border border-[#12100E]/12 bg-[#FBF8F2]">
-                <table className="w-full min-w-[700px] text-left text-[13px]">
-                  <thead className="border-b border-[#12100E]/12 bg-[#EDE5D4] text-[12px] uppercase tracking-[0.05em] text-[#575046]">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">SKU</th>
-                      <th className="px-4 py-3 font-medium">Product</th>
-                      <th className="px-4 py-3 font-medium">Status</th>
-                      <th className="px-4 py-3 font-medium">Price (INR)</th>
-                      <th className="px-4 py-3 font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#12100E]/10">
-                    {catalogRows.map((p) => (
-                      <tr key={p.sku}>
-                        <td className="px-4 py-2.5 font-medium tabular-nums text-[#8A6220]">{p.sku}</td>
-                        <td className="px-4 py-2.5">
-                          <div className="font-medium text-[#12100E]">{p.name}</div>
-                          <div className="text-[11px] text-[#575046]">{p.divisionName} · {p.type}</div>
-                        </td>
-                        <td className="px-4 py-2.5">
-                          <select
-                            aria-label={`Status for SKU ${p.sku}`}
-                            value={statusDrafts[p.sku] ?? p.status}
-                            onChange={(e) =>
-                              setStatusDrafts((prev) => ({
-                                ...prev,
-                                [p.sku]: e.target.value as ProductStatus,
-                              }))
-                            }
-                            className="h-9 border border-[#12100E]/20 bg-[#F6F1E7] px-2 text-[13px]"
+                <div className="overflow-x-auto border border-[#12100E]/12 bg-[#FBF8F2]">
+                  <table className="w-full min-w-[820px] text-left text-[13px]">
+                    <thead className="border-b border-[#12100E]/12 bg-[#EDE5D4] text-[12px] uppercase tracking-[0.05em] text-[#575046]">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">SKU</th>
+                        <th className="px-4 py-3 font-medium">Product</th>
+                        <th className="px-4 py-3 font-medium">Photos</th>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Price (INR)</th>
+                        <th className="px-4 py-3 font-medium">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#12100E]/10">
+                      {catalogRows.map((p) => (
+                        <tr key={p.sku}>
+                          <td className="px-4 py-2.5 font-medium tabular-nums text-[#8A6220]">{p.sku}</td>
+                          <td className="px-4 py-2.5">
+                            <div className="font-medium text-[#12100E]">{p.name}</div>
+                            <div className="text-[11px] text-[#575046]">{p.divisionName} · {p.type}</div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center gap-2.5">
+                              {p.images[0] ? (
+                                <img
+                                  src={p.images[0]}
+                                  alt={p.name}
+                                  referrerPolicy="no-referrer"
+                                  className="h-9 w-9 border border-[#12100E]/15 bg-[#EDE5D4] object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-9 w-9 items-center justify-center border border-[#12100E]/15 bg-[#EDE5D4] text-[#8A6220]">
+                                  <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                                </div>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => openPhotoManager(p)}
+                                className="inline-flex h-8 items-center gap-1 border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[12px] font-medium text-[#12100E] hover:border-[#B98A3E]"
+                              >
+                                <span>Photos ({p.images.length})</span>
+                              </button>
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <select
+                              aria-label={`Status for SKU ${p.sku}`}
+                              value={statusDrafts[p.sku] ?? p.status}
+                              onChange={(e) =>
+                                setStatusDrafts((prev) => ({
+                                  ...prev,
+                                  [p.sku]: e.target.value as ProductStatus,
+                                }))
+                              }
+                              className="h-9 border border-[#12100E]/20 bg-[#F6F1E7] px-2 text-[13px]"
+                            >
+                              <option value="live">live</option>
+                              <option value="development">development</option>
+                            </select>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <input
+                              aria-label={`Price INR for SKU ${p.sku}`}
+                              type="number"
+                              min={0}
+                              max={1000000}
+                              value={priceDrafts[p.sku] ?? String(p.priceINR)}
+                              onChange={(e) =>
+                                setPriceDrafts((prev) => ({ ...prev, [p.sku]: e.target.value }))
+                              }
+                              className="h-9 w-28 border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[13px] tabular-nums"
+                            />
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <button
+                              type="button"
+                              disabled={savingSku === p.sku}
+                              onClick={() => void handleSaveProduct(p.sku)}
+                              className="h-9 bg-[#12100E] px-3.5 text-[12px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22] disabled:opacity-60"
+                            >
+                              {savingSku === p.sku ? "Saving..." : "Save"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Pagination Bar */}
+                {catalogTotal > CATALOG_PAGE_SIZE && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 border border-[#12100E]/12 bg-[#FBF8F2] px-4 py-3 text-[13px]">
+                    <span className="text-[#575046] tabular-nums">
+                      Page <strong className="text-[#12100E]">{catalogPage + 1}</strong> of{" "}
+                      <strong className="text-[#12100E]">{totalPages}</strong> ({catalogTotal} items)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={catalogPage === 0}
+                        onClick={() => setCatalogPage((p) => Math.max(0, p - 1))}
+                        className="inline-flex h-9 items-center gap-1 border border-[#12100E]/20 bg-[#F6F1E7] px-3 font-medium text-[#12100E] hover:border-[#12100E] disabled:opacity-40"
+                      >
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>Previous</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={catalogPage + 1 >= totalPages}
+                        onClick={() => setCatalogPage((p) => Math.min(totalPages - 1, p + 1))}
+                        className="inline-flex h-9 items-center gap-1 border border-[#12100E]/20 bg-[#F6F1E7] px-3 font-medium text-[#12100E] hover:border-[#12100E] disabled:opacity-40"
+                      >
+                        <span>Next</span>
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Product Photo Manager Modal */}
+                {photoModalRow && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="photo-modal-title"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0B0A]/60 p-4"
+                  >
+                    <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#12100E]/20 bg-[#FBF8F2] p-6">
+                      <div className="flex items-start justify-between gap-4 border-b border-[#12100E]/12 pb-4">
+                        <div>
+                          <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#8A6220] tabular-nums">
+                            SKU {photoModalRow.sku} · {photoDraft.length} / {MAX_PRODUCT_IMAGES} photos
+                          </p>
+                          <h3
+                            id="photo-modal-title"
+                            className="mt-1 font-serif-display text-[24px] font-medium text-[#12100E]"
                           >
-                            <option value="live">live</option>
-                            <option value="development">development</option>
-                          </select>
-                        </td>
-                        <td className="px-4 py-2.5">
+                            Manage Photos — {photoModalRow.name}
+                          </h3>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Close photo manager"
+                          onClick={() => setPhotoModalRow(null)}
+                          className="p-1.5 text-[#575046] hover:text-[#12100E]"
+                        >
+                          <X className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="mt-4 space-y-2">
+                        <label htmlFor="new-photo-url" className="block text-[13px] font-medium text-[#12100E]">
+                          Add Photo URL or Google Drive Share Link
+                        </label>
+                        <div className="flex flex-wrap gap-2">
                           <input
-                            aria-label={`Price INR for SKU ${p.sku}`}
-                            type="number"
-                            min={0}
-                            max={1000000}
-                            value={priceDrafts[p.sku] ?? String(p.priceINR)}
-                            onChange={(e) =>
-                              setPriceDrafts((prev) => ({ ...prev, [p.sku]: e.target.value }))
-                            }
-                            className="h-9 w-28 border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[13px] tabular-nums"
+                            id="new-photo-url"
+                            type="url"
+                            value={newPhotoUrl}
+                            onChange={(e) => setNewPhotoUrl(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleAddPhotoUrl();
+                              }
+                            }}
+                            placeholder="https://drive.google.com/file/d/.../view or https://..."
+                            className="h-10 min-w-[220px] flex-1 border border-[#12100E]/20 bg-[#F6F1E7] px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
                           />
-                        </td>
-                        <td className="px-4 py-2.5">
                           <button
                             type="button"
-                            disabled={savingSku === p.sku}
-                            onClick={() => void handleSaveProduct(p.sku)}
-                            className="h-9 bg-[#12100E] px-3.5 text-[12px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22] disabled:opacity-60"
+                            onClick={handleAddPhotoUrl}
+                            className="inline-flex h-10 items-center gap-1.5 bg-[#12100E] px-4 text-[13px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22]"
                           >
-                            {savingSku === p.sku ? "Saving..." : "Save"}
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <span>Add Photo</span>
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </div>
+                        <p className="text-[12px] text-[#575046]">
+                          Paste any HTTPS image link or a Google Drive share link (set Drive access to{" "}
+                          <strong>Anyone with the link → Viewer</strong>). Photos save as links in Firebase.
+                        </p>
+                      </div>
+
+                      {photoError && (
+                        <p
+                          role="alert"
+                          className="mt-3 border border-[#9A3A2E]/30 bg-[#9A3A2E]/8 px-3 py-2 text-[13px] text-[#9A3A2E]"
+                        >
+                          {photoError}
+                        </p>
+                      )}
+
+                      {photoDraft.length === 0 ? (
+                        <div className="mt-5 border border-dashed border-[#12100E]/20 bg-[#EDE5D4]/60 p-8 text-center text-[13px] text-[#575046]">
+                          No photos assigned to this item. Add one above or click Save Photos to hide all photos.
+                        </div>
+                      ) : (
+                        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          {photoDraft.map((imgUrl, idx) => (
+                            <div
+                              key={`${imgUrl}-${idx}`}
+                              className={`border bg-[#F6F1E7] p-2 ${
+                                idx === 0 ? "border-[#B98A3E]" : "border-[#12100E]/15"
+                              }`}
+                            >
+                              <div className="aspect-square overflow-hidden bg-[#EDE5D4]">
+                                <img
+                                  src={imgUrl}
+                                  alt={`${photoModalRow.name} photo ${idx + 1}`}
+                                  referrerPolicy="no-referrer"
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="mt-2 flex items-center justify-between gap-1 text-[11px]">
+                                {idx === 0 ? (
+                                  <span className="font-medium text-[#8A6220]">Cover Photo</span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMakeCoverPhoto(idx)}
+                                    className="font-medium text-[#12100E] underline underline-offset-2 hover:text-[#8A6220]"
+                                  >
+                                    Make Cover
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  aria-label={`Delete photo ${idx + 1}`}
+                                  onClick={() => handleRemovePhoto(idx)}
+                                  className="inline-flex items-center gap-0.5 text-[#9A3A2E] hover:underline"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#12100E]/12 pt-4">
+                        <div>
+                          {photoModalRow.hasCustomImages && (
+                            <button
+                              type="button"
+                              disabled={savingPhotos}
+                              onClick={() => void handleResetPhotos()}
+                              className="h-10 border border-[#12100E]/20 px-4 text-[13px] font-medium text-[#575046] hover:border-[#12100E] hover:text-[#12100E] disabled:opacity-50"
+                            >
+                              Reset to Default
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={savingPhotos}
+                            onClick={() => setPhotoModalRow(null)}
+                            className="h-10 border border-[#12100E]/20 px-4 text-[13px] font-medium text-[#12100E] disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingPhotos}
+                            onClick={() => void handleSavePhotos()}
+                            className="h-10 bg-[#B98A3E] px-5 text-[13px] font-medium text-[#12100E] hover:bg-[#DFC38D] disabled:opacity-50"
+                          >
+                            {savingPhotos ? "Saving..." : "Save Photos"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* INTEGRATIONS */}
           {tab === "integrations" && (
@@ -1134,7 +1455,11 @@ export const AdminPage: React.FC = () => {
                     onClick={() => void handleSyncSheets()}
                     className="h-10 bg-[#B98A3E] px-5 text-[13px] font-medium text-[#12100E] hover:bg-[#DFC38D] disabled:opacity-50"
                   >
-                    {syncingSheets ? "Syncing..." : `Sync Pending (${outboxCounts.pending + outboxCounts.failed})`}
+                    {syncingSheets
+                      ? "Syncing..."
+                      : outboxCounts.pending === 0 && outboxCounts.failed > 0
+                        ? `Retry Failed (${outboxCounts.failed})`
+                        : `Sync Pending (${outboxCounts.pending + outboxCounts.failed})`}
                   </button>
                   {settings.whatsappAlertsEnabled && (
                     <button

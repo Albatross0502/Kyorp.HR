@@ -9,11 +9,30 @@ export interface LiveCatalogOverride {
   readonly sku: string;
   readonly status: ProductStatus;
   readonly priceINR: number;
+  readonly imageUrls?: readonly string[];
 }
+
+const baseImagesBySku = new Map<string, readonly string[]>(
+  ALL_PRODUCTS.map((p) => [p.sku, p.images]),
+);
 
 let liveProducts: Product[] = ALL_PRODUCTS.map((p) => ({ ...p }));
 let liveDivisions: Division[] = DIVISIONS.map((d) => ({ ...d }));
+let customImageSkus = new Set<string>();
 let inflightHydration: Promise<boolean> | null = null;
+
+function sanitizeStoredImageUrls(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw
+    .filter(
+      (item): item is string =>
+        typeof item === "string" &&
+        item.length >= 1 &&
+        item.length <= 500 &&
+        (item.startsWith("https://") || item.startsWith("/image/")),
+    )
+    .slice(0, 24);
+}
 
 function recomputeDivisionBounds(products: readonly Product[]): Division[] {
   return DIVISIONS.map((d) => {
@@ -31,16 +50,24 @@ function recomputeDivisionBounds(products: readonly Product[]): Division[] {
 
 function applyOverrides(items: readonly LiveCatalogOverride[]): void {
   const bySku = new Map<string, LiveCatalogOverride>();
+  const nextCustom = new Set<string>();
   for (const item of items) {
     bySku.set(item.sku, item);
+    if (item.imageUrls !== undefined) {
+      nextCustom.add(item.sku);
+    }
   }
+  customImageSkus = nextCustom;
   liveProducts = ALL_PRODUCTS.map((base) => {
     const override = bySku.get(base.sku);
     if (!override) return { ...base };
+    const images = override.imageUrls !== undefined ? [...override.imageUrls] : base.images;
     return {
       ...base,
       status: override.status,
       priceINR: override.priceINR,
+      images,
+      primaryImage: images[0] ?? null,
     };
   });
   liveDivisions = recomputeDivisionBounds(liveProducts);
@@ -71,10 +98,12 @@ export const catalogService = {
             (d.status === "live" || d.status === "development") &&
             typeof d.priceINR === "number"
           ) {
+            const imageUrls = sanitizeStoredImageUrls(d.imageUrls);
             overrides.push({
               sku: d.sku,
               status: d.status,
               priceINR: Math.round(d.priceINR),
+              ...(imageUrls !== undefined ? { imageUrls } : {}),
             });
           }
         });
@@ -98,8 +127,38 @@ export const catalogService = {
     return inflightHydration;
   },
 
-  applySingleOverride(sku: string, status: ProductStatus, priceINR: number): void {
-    liveProducts = liveProducts.map((p) => (p.sku === sku ? { ...p, status, priceINR } : p));
+  hasCustomImages(sku: string): boolean {
+    return customImageSkus.has(sku.padStart(3, "0"));
+  },
+
+  applySingleOverride(
+    sku: string,
+    status: ProductStatus,
+    priceINR: number,
+    imageUrls?: readonly string[] | null,
+  ): void {
+    const padded = sku.padStart(3, "0");
+    if (imageUrls === null) {
+      customImageSkus.delete(padded);
+    } else if (imageUrls !== undefined) {
+      customImageSkus.add(padded);
+    }
+    liveProducts = liveProducts.map((p) => {
+      if (p.sku !== padded) return p;
+      let nextImages = p.images;
+      if (imageUrls === null) {
+        nextImages = [...(baseImagesBySku.get(padded) ?? [])];
+      } else if (imageUrls !== undefined) {
+        nextImages = [...imageUrls];
+      }
+      return {
+        ...p,
+        status,
+        priceINR,
+        images: nextImages,
+        primaryImage: nextImages[0] ?? null,
+      };
+    });
     liveDivisions = recomputeDivisionBounds(liveProducts);
   },
 
