@@ -50,6 +50,10 @@ service cloud.firestore {
       return ref is string && ref.size() == 22 && ref.matches('^KY-SUB-[0-9]{8}-[A-Z0-9]{6}$');
     }
 
+    function isValidWaitlistRef(ref) {
+      return ref is string && ref.size() == 23 && ref.matches('^KY-WAIT-[0-9]{8}-[A-Z0-9]{6}$');
+    }
+
     function isValidEmail(val) {
       return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
     }
@@ -129,6 +133,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'referenceId', 'lookupKey', 'status', 'currencyPreference', 'billingCurrency',
           'customerName', 'customerEmail', 'customerPhone', 'shippingAddress', 'customerNotes',
+          'courierName', 'trackingNumber', 'trackingUrl',
           'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
         ])
         && data.referenceId == refId
@@ -142,6 +147,9 @@ service cloud.firestore {
         && isValidPhone(data.customerPhone)
         && data.shippingAddress is string && data.shippingAddress.size() >= 10 && data.shippingAddress.size() <= 500
         && (!('customerNotes' in data) || (data.customerNotes is string && data.customerNotes.size() <= 500))
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
+        && (!('trackingNumber' in data) || (data.trackingNumber is string && data.trackingNumber.size() <= 80))
+        && (!('trackingUrl' in data) || isValidHttpsUrlOrEmpty(data.trackingUrl, 300))
         && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
         && isValidOrderItem(data.items[0])
         && data.subtotalINR is int && data.subtotalINR >= 1 && data.subtotalINR <= 50000000
@@ -159,6 +167,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'referenceId', 'status', 'currencyPreference', 'billingCurrency', 'dispatchHint',
+          'courierName', 'trackingNumber', 'trackingUrl',
           'items', 'subtotalINR', 'shippingINR', 'totalINR', 'createdAt', 'updatedAt'
         ])
         && isValidOrderRef(data.referenceId)
@@ -166,6 +175,9 @@ service cloud.firestore {
         && data.currencyPreference in ['INR', 'USD', 'GBP']
         && data.billingCurrency == 'INR'
         && (!('dispatchHint' in data) || (data.dispatchHint is string && data.dispatchHint.size() <= 80))
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
+        && (!('trackingNumber' in data) || (data.trackingNumber is string && data.trackingNumber.size() <= 80))
+        && (!('trackingUrl' in data) || isValidHttpsUrlOrEmpty(data.trackingUrl, 300))
         && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
         && isValidOrderItem(data.items[0])
         && data.subtotalINR is int && data.subtotalINR >= 1 && data.subtotalINR <= 50000000
@@ -257,6 +269,20 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidWaitlistRequest(data, refId) {
+      return data.keys().hasAll(['referenceId', 'sku', 'productName', 'email', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['referenceId', 'sku', 'productName', 'email', 'phone', 'status', 'createdAt', 'updatedAt'])
+        && data.referenceId == refId
+        && isValidWaitlistRef(data.referenceId)
+        && isValidSku(data.sku)
+        && data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 160
+        && isValidEmail(data.email)
+        && (!('phone' in data) || isValidOptionalPhone(data.phone))
+        && data.status in ['new', 'notified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------
@@ -303,7 +329,7 @@ service cloud.firestore {
         && incoming().referenceId == existing().referenceId
         && incoming().lookupKey == existing().lookupKey
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'courierName', 'trackingNumber', 'trackingUrl', 'updatedAt']);
       allow delete: if isValidOrderRef(referenceId) && isAdmin();
     }
 
@@ -325,7 +351,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().referenceId == existing().referenceId
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'courierName', 'trackingNumber', 'trackingUrl', 'updatedAt']);
       allow delete: if isValidLookupKey(lookupKey) && isAdmin();
     }
 
@@ -419,6 +445,27 @@ service cloud.firestore {
       allow create: if isValidId(logId) && isAdmin() && isValidActivityLog(incoming())
         && incoming().createdAt == request.time;
       allow update, delete: if false;
+    }
+
+    // Launch waitlist signups for In Development products (admin-only read/update/delete; strict public create)
+    match /waitlistRequests/{referenceId} {
+      allow get: if isValidWaitlistRef(referenceId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidWaitlistRef(referenceId)
+        && isValidWaitlistRequest(incoming(), referenceId)
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidWaitlistRef(referenceId)
+        && isAdmin()
+        && isValidWaitlistRequest(incoming(), referenceId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceId == existing().referenceId
+        && incoming().sku == existing().sku
+        && incoming().email == existing().email
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidWaitlistRef(referenceId) && isAdmin();
     }
   }
 }

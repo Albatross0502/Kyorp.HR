@@ -23,6 +23,10 @@ const VALID_VIEWS = new Set<RouteView>([
   "wishlist",
   "track",
   "admin",
+  "shipping",
+  "returns",
+  "privacy",
+  "terms",
 ]);
 
 function parseHash(rawHash: string): RouteState {

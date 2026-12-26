@@ -19,6 +19,7 @@ import { CartPage } from "./pages/CartPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { OrderTrackPage } from "./pages/OrderTrackPage";
 import { AdminPage } from "./pages/AdminPage";
+import { PolicyPage } from "./pages/PolicyPage";
 
 export const App: React.FC = () => {
   const { route } = useApp();
@@ -45,6 +46,11 @@ export const App: React.FC = () => {
         return <OrderTrackPage />;
       case "admin":
         return <AdminPage />;
+      case "shipping":
+      case "returns":
+      case "privacy":
+      case "terms":
+        return <PolicyPage policyKey={route.view} />;
       case "home":
       default:
         return <HomePage />;
@@ -53,12 +59,16 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F1E7] text-[#12100E]">
-      <AnnouncementBar />
-      <Header />
+      <div className="print:hidden">
+        <AnnouncementBar />
+        <Header />
+      </div>
       <main id="app-viewport" className="flex-1">
         {renderView()}
       </main>
-      <Footer />
+      <div className="print:hidden">
+        <Footer />
+      </div>
       <SearchOverlay />
       <PreferencesModal />
       <ReceiptModal />

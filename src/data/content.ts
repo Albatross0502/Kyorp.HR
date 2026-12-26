@@ -12,6 +12,7 @@ export const BRAND_CONFIG = {
     email: "care@kyorp.com",
     phone: "+91 (0) 141 298 4400",
     phoneHref: "tel:+911412984400",
+    whatsappNumber: "918619420269",
     hqTitle: "Registered Headquarters",
     hqAddress: "KYORP Heritage House, C-Scheme, Ashok Nagar, Jaipur, Rajasthan 302001, India",
     labsTitle: "Cosmetic Science & Biotech Labs",

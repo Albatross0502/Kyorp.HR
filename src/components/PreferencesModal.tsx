@@ -104,9 +104,9 @@ export const PreferencesModal: React.FC = () => {
           </div>
           {selectedCurr !== "INR" ? (
             <p className="mt-2.5 text-[12px] leading-[1.5] text-[#8A6220]">
-              Exchange rates are not fabricated in Phase 1. Your {selectedCurr} preference is saved,
-              while displayed prices and order summaries remain in authoritative INR (₹) until a
-              live FX feed connects in Phase 2.
+              Exchange rates are not estimated. Your {selectedCurr} preference is saved, while
+              displayed prices and order summaries remain in authoritative INR (₹) until live FX
+              conversion is enabled.
             </p>
           ) : (
             <p className="mt-2.5 text-[12px] text-[#575046]">

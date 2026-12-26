@@ -26,6 +26,7 @@ import type {
   OrderItemPayload,
   OrderRequestPayload,
   ProductStatus,
+  WaitlistRequestPayload,
 } from "../types";
 import { appsScriptClient, type AppsScriptPingResult } from "./appsScriptClient";
 import { catalogService } from "./catalogService";
@@ -39,14 +40,17 @@ import {
   isBootstrapAdminEmail,
 } from "./firebase";
 import {
+  BLUEPRINT_LIMITS,
   MAX_PRODUCT_IMAGES,
   buildOrderSheetsPayload,
   buildOrderTrackingKey,
+  clampString,
   extractDispatchHint,
   generateEventId,
   getFriendlyFirestoreMessage,
   isValidAppsScriptUrl,
   normalizeProductImageUrl,
+  normalizeTrackingUrl,
   type ComputedOrderDraft,
 } from "./firebaseLogic";
 
@@ -278,6 +282,11 @@ export const adminService = {
           subtotalINR: Number(d.subtotalINR ?? 0),
           shippingINR: Number(d.shippingINR ?? 0),
           totalINR: Number(d.totalINR ?? 0),
+          ...(typeof d.courierName === "string" && d.courierName ? { courierName: d.courierName } : {}),
+          ...(typeof d.trackingNumber === "string" && d.trackingNumber
+            ? { trackingNumber: d.trackingNumber }
+            : {}),
+          ...(typeof d.trackingUrl === "string" && d.trackingUrl ? { trackingUrl: d.trackingUrl } : {}),
         };
       });
     } catch (error) {
@@ -319,6 +328,88 @@ export const adminService = {
         "order",
         order.referenceId,
         `Updated status to ${status}`,
+      );
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  },
+
+  async updateOrderTracking(
+    order: OrderRequestPayload,
+    input: { courierName: string; trackingNumber: string; trackingUrl: string },
+  ): Promise<{ courierName: string; trackingNumber: string; trackingUrl: string }> {
+    requireSignedInAdmin();
+    const courierName = clampString(input.courierName, BLUEPRINT_LIMITS.courierMax);
+    const trackingNumber = clampString(input.trackingNumber, BLUEPRINT_LIMITS.trackingNumberMax);
+    const trackingUrl = normalizeTrackingUrl(input.trackingUrl);
+    const lookupKey = await buildOrderTrackingKey(order.referenceId, order.customer.email);
+    const path = `orders/${order.referenceId}`;
+    const patch = {
+      courierName,
+      trackingNumber,
+      trackingUrl,
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "orders", order.referenceId), patch);
+      batch.update(doc(db, "orderTracking", lookupKey), patch);
+      await batch.commit();
+      void this.writeAuditLog(
+        "order_tracking_updated",
+        "order",
+        order.referenceId,
+        courierName || trackingNumber
+          ? `Tracking: ${[courierName, trackingNumber].filter(Boolean).join(" · ")}`
+          : "Cleared courier tracking details",
+      );
+      return { courierName, trackingNumber, trackingUrl };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  },
+
+  async getWaitlistRequests(): Promise<WaitlistRequestPayload[]> {
+    requireSignedInAdmin();
+    const path = "waitlistRequests";
+    try {
+      const snap = await getDocs(
+        query(collection(db, path), orderBy("createdAt", "desc"), limit(200)),
+      );
+      return snap.docs.map((docSnap) => {
+        const d = docSnap.data();
+        return {
+          referenceId: String(d.referenceId ?? docSnap.id),
+          sku: String(d.sku ?? ""),
+          productName: String(d.productName ?? ""),
+          email: String(d.email ?? ""),
+          ...(typeof d.phone === "string" && d.phone ? { phone: d.phone } : {}),
+          status: (d.status as "new" | "notified") ?? "new",
+          createdAt: tsToIso(d.createdAt),
+          updatedAt: tsToIso(d.updatedAt),
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  },
+
+  async updateWaitlistStatus(
+    referenceId: string,
+    status: "new" | "notified",
+  ): Promise<void> {
+    requireSignedInAdmin();
+    const path = `waitlistRequests/${referenceId}`;
+    try {
+      await updateDoc(doc(db, "waitlistRequests", referenceId), {
+        status,
+        updatedAt: serverTimestamp(),
+      });
+      void this.writeAuditLog(
+        "waitlist_status_updated",
+        "waitlist",
+        referenceId,
+        `Updated waitlist status to ${status}`,
       );
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, path);
@@ -458,15 +549,27 @@ export const adminService = {
     }
   },
 
-  getProducts(params: { q?: string; division?: string; limit?: number; offset?: number }): {
+  getProducts(params: {
+    q?: string;
+    division?: string;
+    photoFilter?: "all" | "missing" | "custom";
+    limit?: number;
+    offset?: number;
+  }): {
     total: number;
     products: AdminProductRow[];
   } {
     const qLower = (params.q ?? "").trim().toLowerCase();
     const division = params.division ?? "all";
+    const photoFilter = params.photoFilter ?? "all";
     const filtered = catalogService
       .getAllProducts()
       .filter((p) => (division === "all" ? true : p.divisionId === division))
+      .filter((p) => {
+        if (photoFilter === "missing") return p.images.length === 0;
+        if (photoFilter === "custom") return catalogService.hasCustomImages(p.sku);
+        return true;
+      })
       .filter((p) => {
         if (!qLower) return true;
         return (

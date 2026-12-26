@@ -13,7 +13,11 @@ export type RouteView =
   | "cart"
   | "wishlist"
   | "track"
-  | "admin";
+  | "admin"
+  | "shipping"
+  | "returns"
+  | "privacy"
+  | "terms";
 
 export interface RouteState {
   readonly view: RouteView;
@@ -87,6 +91,9 @@ export interface OrderRequestPayload {
   readonly subtotalINR: number;
   readonly shippingINR: number;
   readonly totalINR: number;
+  readonly courierName?: string;
+  readonly trackingNumber?: string;
+  readonly trackingUrl?: string;
 }
 
 export interface InstitutionalEnquiryPayload {
@@ -121,6 +128,17 @@ export interface NewsletterSubscriptionPayload {
   readonly createdAt: string;
   readonly submissionMode: SubmissionMode;
   readonly email: string;
+}
+
+export interface WaitlistRequestPayload {
+  readonly referenceId: string;
+  readonly sku: string;
+  readonly productName: string;
+  readonly email: string;
+  readonly phone?: string;
+  readonly status: "new" | "notified";
+  readonly createdAt: string;
+  readonly updatedAt?: string;
 }
 
 export interface AuthUser {

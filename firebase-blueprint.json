@@ -124,6 +124,18 @@
           "type": "string",
           "maxLength": 500
         },
+        "courierName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "trackingUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
         "items": {
           "type": "array",
           "description": "Bounded snapshot of ordered SKUs (1 to 30 lines)."
@@ -190,6 +202,18 @@
         "dispatchHint": {
           "type": "string",
           "maxLength": 80
+        },
+        "courierName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "trackingUrl": {
+          "type": "string",
+          "maxLength": 300
         },
         "items": {
           "type": "array",
@@ -452,6 +476,54 @@
         }
       },
       "required": ["actorUid", "actorEmail", "action", "entityType", "entityId", "createdAt"]
+    },
+    "WaitlistRequest": {
+      "title": "WaitlistRequest",
+      "description": "Customer launch notification signup for an In Development KYORP product (admin-only read).",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 23,
+          "maxLength": 23,
+          "pattern": "^KY-WAIT-[0-9]{8}-[A-Z0-9]{6}$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[0-9]{3}$"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "notified"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referenceId", "sku", "productName", "email", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -490,6 +562,10 @@
     "/activityLogs/{logId}": {
       "schema": { "$ref": "#/entities/ActivityLog" },
       "description": "Append-only audit log written by verified admins."
+    },
+    "/waitlistRequests/{referenceId}": {
+      "schema": { "$ref": "#/entities/WaitlistRequest" },
+      "description": "Launch waitlist requests for In Development SKUs (admin read/update/delete, strict public create)."
     }
   }
 }

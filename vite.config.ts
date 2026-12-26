@@ -12,6 +12,35 @@ const PWA_ICON_FILES = [
   "apple-touch-icon.png",
 ] as const;
 
+function disableViteWsClientPlugin(): Plugin {
+  let wsDisabled = false;
+  return {
+    name: "kyorp-disable-vite-ws-client",
+    apply: "serve",
+    enforce: "post",
+    configResolved(config) {
+      wsDisabled = config.server.ws === false;
+    },
+    transform(code, id) {
+      if (!wsDisabled) return null;
+      const cleanId = id.split("?")[0];
+      if (
+        !cleanId.endsWith("/@vite/client") &&
+        !cleanId.endsWith("/vite/dist/client/client.mjs")
+      ) {
+        return null;
+      }
+      return {
+        code: code
+          .replace("transport.connect(createHMRHandler(handleMessage));", "/* ws disabled */")
+          .replace("await wsTransport.disconnect();", "/* ws disabled */")
+          .replace("wsTransport.send(data);", "/* ws disabled */"),
+        map: null,
+      };
+    },
+  };
+}
+
 function copyStaticMediaForBuild(): Plugin {
   return {
     name: "kyorp-copy-static-media",
@@ -26,6 +55,34 @@ function copyStaticMediaForBuild(): Plugin {
             fs.createReadStream(iconPath).pipe(res);
             return;
           }
+        }
+        if (cleanUrl === "manifest.webmanifest") {
+          res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+          res.end(
+            JSON.stringify({
+              id: "/",
+              name: "KYORP — Key to Original Purity",
+              short_name: "KYORP",
+              description:
+                "Premium Indian science-backed health, wellness, beauty, and personal care ecosystem.",
+              theme_color: "#121D17",
+              background_color: "#000000",
+              display: "standalone",
+              start_url: "/",
+              scope: "/",
+              icons: [
+                { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+                { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+                {
+                  src: "/pwa-maskable-512x512.png",
+                  sizes: "512x512",
+                  type: "image/png",
+                  purpose: "maskable",
+                },
+              ],
+            }),
+          );
+          return;
         }
         next();
       });
@@ -78,6 +135,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     copyStaticMediaForBuild(),
+    disableViteWsClientPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png", "pwa-192x192.png", "pwa-512x512.png", "logo.jpeg"],
@@ -150,8 +208,7 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
-        type: "module",
+        enabled: false,
       },
     }),
   ],
@@ -161,9 +218,21 @@ export default defineConfig({
     port: 3000,
     allowedHosts: true,
     hmr: false,
+    ws: false,
   },
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "firebase", test: /node_modules[\\/](firebase|@firebase)/ },
+            { name: "react-vendor", test: /node_modules[\\/](react|react-dom|scheduler)/ },
+            { name: "icons", test: /node_modules[\\/]lucide-react/ },
+          ],
+        },
+      },
+    },
   },
 });

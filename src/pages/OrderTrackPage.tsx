@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ExternalLink, Truck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { ApiError } from "../services/apiClient";
 import { orderService } from "../services/orderService";
@@ -152,6 +153,41 @@ export const OrderTrackPage: React.FC = () => {
               <div className="mt-4 border-t border-[#12100E]/12 pt-4 text-[13px] text-[#575046]">
                 <strong className="text-[#12100E]">Dispatch Region:</strong> {order.customer.address}
               </div>
+
+              {(order.courierName || order.trackingNumber || order.trackingUrl) && (
+                <div className="mt-4 border border-[#1B2A22]/20 bg-[#EDE5D4]/65 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#1B2A22]" aria-hidden="true" />
+                      <div className="text-[13px]">
+                        <p className="font-semibold text-[#12100E]">Shipment Tracking</p>
+                        {order.courierName && (
+                          <p className="text-[#575046]">
+                            Courier: <span className="font-medium text-[#12100E]">{order.courierName}</span>
+                          </p>
+                        )}
+                        {order.trackingNumber && (
+                          <p className="text-[#575046] tabular-nums">
+                            AWB / Tracking No.:{" "}
+                            <span className="font-medium text-[#12100E]">{order.trackingNumber}</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {order.trackingUrl && order.trackingUrl.startsWith("https://") && (
+                      <a
+                        href={order.trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap bg-[#12100E] px-4 text-[12px] font-medium text-[#F6F1E7] transition-colors hover:bg-[#1B2A22]"
+                      >
+                        <span>Track Shipment</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

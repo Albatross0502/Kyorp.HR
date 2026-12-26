@@ -16,6 +16,7 @@ export const BLUEPRINT_PATTERNS = {
   orderRef: /^KY-ORD-[0-9]{8}-[A-Z0-9]{6}$/,
   enquiryRef: /^KY-(INST|MSG)-[0-9]{8}-[A-Z0-9]{6}$/,
   subRef: /^KY-SUB-[0-9]{8}-[A-Z0-9]{6}$/,
+  waitlistRef: /^KY-WAIT-[0-9]{8}-[A-Z0-9]{6}$/,
   lookupKey: /^[a-f0-9]{64}$/,
   safeId: /^[a-zA-Z0-9_-]+$/,
 } as const;
@@ -35,6 +36,9 @@ export const BLUEPRINT_LIMITS = {
   maxUnitPriceINR: 1000000,
   freeShippingThresholdINR: 1999,
   flatShippingINR: 150,
+  courierMax: 80,
+  trackingNumberMax: 80,
+  trackingUrlMax: 300,
 } as const;
 
 const ALPHANUM = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
@@ -43,7 +47,7 @@ export function clampString(value: string, maxLen: number): string {
   return value.trim().slice(0, maxLen);
 }
 
-export function generateKyorpRef(prefix: "ORD" | "INST" | "MSG" | "SUB", now = new Date()): string {
+export function generateKyorpRef(prefix: "ORD" | "INST" | "MSG" | "SUB" | "WAIT", now = new Date()): string {
   const y = now.getUTCFullYear();
   const m = String(now.getUTCMonth() + 1).padStart(2, "0");
   const d = String(now.getUTCDate()).padStart(2, "0");
@@ -357,6 +361,27 @@ export function normalizeProductImageUrl(raw: string): string {
     if (fileId) {
       return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
     }
+  }
+  return parsed.toString();
+}
+
+/**
+ * Validates an optional courier tracking URL (returns "" when blank, otherwise https:// URL <= 300 chars).
+ */
+export function normalizeTrackingUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.length > BLUEPRINT_LIMITS.trackingUrlMax) {
+    throw new Error(`Tracking link must be ${BLUEPRINT_LIMITS.trackingUrlMax} characters or fewer.`);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Please enter a valid https:// tracking link (or leave blank).");
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error("Tracking link must start with https://");
   }
   return parsed.toString();
 }

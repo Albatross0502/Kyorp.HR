@@ -2,8 +2,7 @@ import type { CurrencyCode } from "../types";
 
 /**
  * Formats authoritative product pricing.
- * Phase 1 policy: Do NOT fabricate currency exchange rates.
- * Canonical billing and listed pricing remain in INR (₹) until Phase 2 backend provides a live FX feed.
+ * Canonical billing and listed pricing remain in INR (₹) until live FX conversion is enabled.
  */
 export function formatPriceINR(amountINR: number): string {
   if (!amountINR || amountINR <= 0) {
@@ -27,7 +26,7 @@ export function formatPriceWithPreference(amountINR: number, preferredCurrency: 
   if (preferredCurrency !== "INR") {
     return {
       primary,
-      note: `${preferredCurrency} display selected — billed in INR (live FX pending Phase 2)`,
+      note: `${preferredCurrency} display selected — billed in INR (live FX not enabled)`,
     };
   }
   return { primary, note: null };

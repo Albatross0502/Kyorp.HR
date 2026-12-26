@@ -185,6 +185,11 @@ export const orderService = {
         subtotalINR: Number(d.subtotalINR ?? 0),
         shippingINR: Number(d.shippingINR ?? 0),
         totalINR: Number(d.totalINR ?? 0),
+        ...(typeof d.courierName === "string" && d.courierName ? { courierName: d.courierName } : {}),
+        ...(typeof d.trackingNumber === "string" && d.trackingNumber
+          ? { trackingNumber: d.trackingNumber }
+          : {}),
+        ...(typeof d.trackingUrl === "string" && d.trackingUrl ? { trackingUrl: d.trackingUrl } : {}),
       };
     } catch (error) {
       if (error instanceof ApiError) throw error;

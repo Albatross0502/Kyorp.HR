@@ -1,8 +1,9 @@
-import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
 import type {
   ContactEnquiryPayload,
   InstitutionalEnquiryPayload,
   NewsletterSubscriptionPayload,
+  WaitlistRequestPayload,
 } from "../types";
 import { ApiError, type ServiceResult } from "./apiClient";
 import { OperationType, db, handleFirestoreError } from "./firebase";
@@ -267,6 +268,78 @@ export const enquiryService = {
         email: cleanEmail,
       },
       notice: "Subscribed to the KYORP formulation bulletin.",
+    };
+  },
+
+  async joinWaitlist(input: {
+    sku: string;
+    productName: string;
+    email: string;
+    phone?: string;
+  }): Promise<ServiceResult<WaitlistRequestPayload>> {
+    const sku = input.sku.trim().padStart(3, "0");
+    if (!BLUEPRINT_PATTERNS.sku.test(sku)) {
+      throw new ApiError("Invalid product SKU.", 400);
+    }
+    const productName = clampString(input.productName, BLUEPRINT_LIMITS.itemNameMax);
+    if (productName.length < 2) {
+      throw new ApiError("Invalid product name.", 400);
+    }
+    const email = clampString(input.email, BLUEPRINT_LIMITS.emailMax).toLowerCase();
+    if (!BLUEPRINT_PATTERNS.email.test(email)) {
+      throw new ApiError("Please enter a valid email address.", 400);
+    }
+    const phone = clampString(input.phone ?? "", BLUEPRINT_LIMITS.phoneMax);
+    if (phone && !BLUEPRINT_PATTERNS.phone.test(phone)) {
+      throw new ApiError("Please enter a valid phone number (7–24 characters) or leave it blank.", 400);
+    }
+
+    const now = new Date();
+    const createdAtIso = now.toISOString();
+    const referenceId = generateKyorpRef("WAIT", now);
+
+    const waitlistDoc = {
+      referenceId,
+      sku,
+      productName,
+      email,
+      ...(phone ? { phone } : {}),
+      status: "new",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    const path = `waitlistRequests/${referenceId}`;
+    try {
+      await setDoc(doc(db, "waitlistRequests", referenceId), waitlistDoc);
+    } catch (error) {
+      try {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      } catch {
+        // Throw friendly error below
+      }
+      throw new ApiError(
+        getFriendlyFirestoreMessage(error, "Unable to save your launch notification request right now."),
+        500,
+      );
+    }
+
+    const data: WaitlistRequestPayload = {
+      referenceId,
+      sku,
+      productName,
+      email,
+      ...(phone ? { phone } : {}),
+      status: "new",
+      createdAt: createdAtIso,
+      updatedAt: createdAtIso,
+    };
+
+    return {
+      ok: true,
+      mode: "server_saved",
+      data,
+      notice: `You’re on the launch list for ${productName}.`,
     };
   },
 };

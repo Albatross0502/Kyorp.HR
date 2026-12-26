@@ -297,8 +297,8 @@ export const CartPage: React.FC = () => {
 
                   {curr !== "INR" && (
                     <p className="mt-3 text-[12px] text-[#8A6220]">
-                      Preferred display: {curr}. Totals remain in authoritative INR (₹) pending live
-                      FX integration in Phase 2.
+                      Preferred display: {curr}. Totals remain in authoritative INR (₹) until live
+                      FX conversion is enabled.
                     </p>
                   )}
 

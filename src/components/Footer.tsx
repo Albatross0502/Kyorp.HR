@@ -148,9 +148,7 @@ export const Footer: React.FC = () => {
                   Language &amp; Currency
                 </button>
               </li>
-              <li>
-                <PWAInstallButton variant="footer" />
-              </li>
+              <PWAInstallButton variant="footer" asListItem />
             </ul>
           </div>
 
@@ -202,15 +200,37 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#F6F1E7]/14 pt-6 text-[12px] text-[#F6F1E7]/68 sm:flex-row sm:items-center">
-          <p>
-            © {BRAND_CONFIG.establishedYear} {BRAND_CONFIG.legalName}. All master formulations,{" "}
-            {BRAND_CONFIG.trademarks.join(", ")} are protected trademarks.
-          </p>
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#F6F1E7]/14 pt-6 text-[12px] text-[#F6F1E7]/68 lg:flex-row lg:items-center">
+          <div className="space-y-2">
+            <p>
+              © {BRAND_CONFIG.establishedYear} {BRAND_CONFIG.legalName}. All master formulations,{" "}
+              {BRAND_CONFIG.trademarks.join(", ")} are protected trademarks.
+            </p>
+            <nav aria-label="Legal and policy links" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              {[
+                { href: "#shipping", label: "Shipping Policy" },
+                { href: "#returns", label: "Returns & Refunds" },
+                { href: "#privacy", label: "Privacy Policy" },
+                { href: "#terms", label: "Terms & Conditions" },
+              ].map((policy) => (
+                <a
+                  key={policy.href}
+                  href={policy.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(policy.href);
+                  }}
+                  className="transition-colors hover:text-[#DFC38D]"
+                >
+                  {policy.label}
+                </a>
+              ))}
+            </nav>
+          </div>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#DFC38D] transition-colors hover:text-[#F6F1E7]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[#DFC38D] transition-colors hover:text-[#F6F1E7]"
           >
             <span>Back to top</span>
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

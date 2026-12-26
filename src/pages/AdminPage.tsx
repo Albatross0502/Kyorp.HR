@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, Image as ImageIcon, LogOut, Plus, RefreshCw, ShieldCheck, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Image as ImageIcon, LogOut, Plus, Printer, RefreshCw, ShieldCheck, Trash2, Truck, Upload, X } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { appsScriptClient, type AppsScriptPingResult } from "../services/appsScriptClient";
 import {
@@ -24,9 +24,11 @@ import type {
   InstitutionalEnquiryPayload,
   OrderRequestPayload,
   ProductStatus,
+  WaitlistRequestPayload,
 } from "../types";
 import { formatPriceINR } from "../utils/formatters";
 import { extractDriveFolderId, prepareImageForDriveUpload } from "../utils/imageUpload";
+import { computeSalesAnalytics } from "../utils/salesAnalytics";
 
 type AdminTab = "overview" | "orders" | "institutional" | "messages" | "catalog" | "integrations";
 
@@ -66,7 +68,7 @@ function downloadCsv(filename: string, headers: string[], rows: unknown[][]): vo
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const DEFAULT_SETTINGS: IntegrationSettings = {
@@ -97,14 +99,23 @@ export const AdminPage: React.FC = () => {
   const [instEnquiries, setInstEnquiries] = useState<InstitutionalEnquiryPayload[]>([]);
   const [contactEnquiries, setContactEnquiries] = useState<ContactEnquiryPayload[]>([]);
   const [subscribers, setSubscribers] = useState<AdminSubscriber[]>([]);
+  const [waitlistRequests, setWaitlistRequests] = useState<WaitlistRequestPayload[]>([]);
   const [outboxEvents, setOutboxEvents] = useState<SheetsOutboxEvent[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>([]);
   const [orderSearch, setOrderSearch] = useState("");
+  const [invoiceOrder, setInvoiceOrder] = useState<OrderRequestPayload | null>(null);
+  const [trackingOrder, setTrackingOrder] = useState<OrderRequestPayload | null>(null);
+  const [trackingCourier, setTrackingCourier] = useState("");
+  const [trackingNumber, setTrackingNumber] = useState("");
+  const [trackingUrl, setTrackingUrl] = useState("");
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [savingTracking, setSavingTracking] = useState(false);
 
   // Catalog editor state
   const CATALOG_PAGE_SIZE = 30;
   const [catalogQuery, setCatalogQuery] = useState("");
   const [catalogDivision, setCatalogDivision] = useState("all");
+  const [catalogPhotoFilter, setCatalogPhotoFilter] = useState<"all" | "missing" | "custom">("all");
   const [catalogPage, setCatalogPage] = useState(0);
   const [catalogRows, setCatalogRows] = useState<AdminProductRow[]>([]);
   const [catalogTotal, setCatalogTotal] = useState(0);
@@ -145,6 +156,7 @@ export const AdminPage: React.FC = () => {
     const res = adminService.getProducts({
       q: catalogQuery.trim(),
       division: catalogDivision,
+      photoFilter: catalogPhotoFilter,
       limit: CATALOG_PAGE_SIZE,
       offset: catalogPage * CATALOG_PAGE_SIZE,
     });
@@ -158,7 +170,7 @@ export const AdminPage: React.FC = () => {
     }
     setPriceDrafts(nextPrices);
     setStatusDrafts(nextStatuses);
-  }, [catalogQuery, catalogDivision, catalogPage]);
+  }, [catalogQuery, catalogDivision, catalogPhotoFilter, catalogPage]);
 
   const autoSyncingRef = useRef(false);
 
@@ -166,11 +178,12 @@ export const AdminPage: React.FC = () => {
     setDataLoading(true);
     setDataError(null);
     try {
-      const [ord, inst, msg, sub, integ, outbox, logs] = await Promise.all([
+      const [ord, inst, msg, sub, wait, integ, outbox, logs] = await Promise.all([
         adminService.getOrders(100),
         adminService.getInstitutionalEnquiries(),
         adminService.getContactEnquiries(),
         adminService.getSubscribers(),
+        adminService.getWaitlistRequests(),
         adminService.getIntegrationSettings(),
         adminService.getSheetsOutbox(50),
         adminService.getActivityLogs(20),
@@ -179,6 +192,7 @@ export const AdminPage: React.FC = () => {
       setInstEnquiries(inst);
       setContactEnquiries(msg);
       setSubscribers(sub);
+      setWaitlistRequests(wait);
       setSettings(integ);
       setOutboxEvents(outbox);
       setActivityLogs(logs);
@@ -218,20 +232,56 @@ export const AdminPage: React.FC = () => {
   useEffect(() => {
     if (session.authenticated) {
       void loadDashboardData();
-      refreshCatalogList();
     }
-  }, [session.authenticated, loadDashboardData, refreshCatalogList]);
+  }, [session.authenticated, loadDashboardData]);
 
   useEffect(() => {
     if (session.authenticated) {
       refreshCatalogList();
     }
-  }, [session.authenticated, catalogQuery, catalogDivision, catalogPage, refreshCatalogList]);
+  }, [session.authenticated, refreshCatalogList]);
+
+  useEffect(() => {
+    if (!invoiceOrder && !trackingOrder && !photoModalRow) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (trackingOrder && !savingTracking) {
+        setTrackingOrder(null);
+      } else if (invoiceOrder) {
+        setInvoiceOrder(null);
+      } else if (photoModalRow && !savingPhotos && !uploadingPhotos) {
+        setPhotoModalRow(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [invoiceOrder, trackingOrder, savingTracking, photoModalRow, savingPhotos, uploadingPhotos]);
 
   const metrics = useMemo(
     () => adminService.computeOverview(orders, instEnquiries, contactEnquiries, subscribers),
     [orders, instEnquiries, contactEnquiries, subscribers],
   );
+
+  const salesAnalytics = useMemo(
+    () =>
+      computeSalesAnalytics(
+        orders,
+        (sku) => catalogService.getProductBySku(sku)?.divisionName ?? "Other",
+      ),
+    [orders],
+  );
+
+  const topWaitlistSkus = useMemo(() => {
+    const counts = new Map<string, { sku: string; productName: string; count: number }>();
+    for (const w of waitlistRequests) {
+      const existing = counts.get(w.sku);
+      if (existing) existing.count += 1;
+      else counts.set(w.sku, { sku: w.sku, productName: w.productName, count: 1 });
+    }
+    return Array.from(counts.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }, [waitlistRequests]);
 
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
@@ -276,6 +326,7 @@ export const AdminPage: React.FC = () => {
     setInstEnquiries([]);
     setContactEnquiries([]);
     setSubscribers([]);
+    setWaitlistRequests([]);
     setOutboxEvents([]);
     setActivityLogs([]);
     setSheetsReport(null);
@@ -337,6 +388,58 @@ export const AdminPage: React.FC = () => {
       showToast(`${referenceId} marked ${status}.`);
     } catch (err) {
       showToast(getFriendlyFirestoreMessage(err, "Unable to update message status."));
+    }
+  };
+
+  const openTrackingModal = (order: OrderRequestPayload) => {
+    setTrackingOrder(order);
+    setTrackingCourier(order.courierName ?? "");
+    setTrackingNumber(order.trackingNumber ?? "");
+    setTrackingUrl(order.trackingUrl ?? "");
+    setTrackingError(null);
+  };
+
+  const handleSaveTracking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackingOrder || savingTracking) return;
+    setTrackingError(null);
+    setSavingTracking(true);
+    try {
+      const saved = await adminService.updateOrderTracking(trackingOrder, {
+        courierName: trackingCourier,
+        trackingNumber,
+        trackingUrl,
+      });
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.referenceId === trackingOrder.referenceId
+            ? {
+                ...o,
+                courierName: saved.courierName || undefined,
+                trackingNumber: saved.trackingNumber || undefined,
+                trackingUrl: saved.trackingUrl || undefined,
+              }
+            : o,
+        ),
+      );
+      setTrackingOrder(null);
+      showToast(`Tracking saved for ${trackingOrder.referenceId}.`);
+    } catch (err) {
+      setTrackingError(getFriendlyFirestoreMessage(err, "Unable to save courier tracking details."));
+    } finally {
+      setSavingTracking(false);
+    }
+  };
+
+  const handleWaitlistStatus = async (referenceId: string, status: "new" | "notified") => {
+    try {
+      await adminService.updateWaitlistStatus(referenceId, status);
+      setWaitlistRequests((prev) =>
+        prev.map((w) => (w.referenceId === referenceId ? { ...w, status } : w)),
+      );
+      showToast(`${referenceId} marked ${status}.`);
+    } catch (err) {
+      showToast(getFriendlyFirestoreMessage(err, "Unable to update waitlist status."));
     }
   };
 
@@ -639,7 +742,7 @@ export const AdminPage: React.FC = () => {
   return (
     <div>
       {/* Header */}
-      <section className="border-b border-[#12100E]/12 bg-[#121D17] py-10 text-[#F6F1E7]">
+      <section className="border-b border-[#12100E]/12 bg-[#121D17] py-10 text-[#F6F1E7] print:hidden">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-end justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <div>
             <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#DFC38D]">
@@ -675,7 +778,7 @@ export const AdminPage: React.FC = () => {
       </section>
 
       {/* Tabs */}
-      <div className="border-b border-[#12100E]/12 bg-[#EDE5D4]">
+      <div className="border-b border-[#12100E]/12 bg-[#EDE5D4] print:hidden">
         <nav
           aria-label="Admin sections"
           className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto px-4 sm:px-6 lg:px-10"
@@ -685,7 +788,7 @@ export const AdminPage: React.FC = () => {
               { id: "overview", label: "Overview" },
               { id: "orders", label: `Orders (${orders.length})` },
               { id: "institutional", label: `Institutional (${instEnquiries.length})` },
-              { id: "messages", label: `Messages & List (${contactEnquiries.length + subscribers.length})` },
+              { id: "messages", label: `Messages & List (${contactEnquiries.length + subscribers.length + waitlistRequests.length})` },
               { id: "catalog", label: `Catalog (${metrics.catalogTotal})` },
               { id: "integrations", label: "Integrations" },
             ] as const
@@ -707,7 +810,7 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <section className="py-10 lg:py-14">
+      <section className="py-10 lg:py-14 print:hidden">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10">
           {dataError && (
             <div
@@ -796,6 +899,135 @@ export const AdminPage: React.FC = () => {
                   )}
                 </div>
               </div>
+
+              {/* Sales Analytics (Pure Client-Side, Zero Extra Firestore Reads) */}
+              <div className="space-y-6 border-t border-[#12100E]/12 pt-8">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-[#8A6220]">
+                      Client-Side Insights
+                    </p>
+                    <h2 className="mt-0.5 font-serif-display text-[26px] font-normal text-[#12100E]">
+                      Sales Analytics
+                    </h2>
+                  </div>
+                  <div className="flex flex-wrap gap-6 text-[13px]">
+                    <div>
+                      <span className="text-[#575046]">Revenue (excl. cancelled): </span>
+                      <strong className="font-semibold tabular-nums text-[#12100E]">
+                        {formatPriceINR(salesAnalytics.totalRevenueINR)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#575046]">Avg. Order Value: </span>
+                      <strong className="font-semibold tabular-nums text-[#12100E]">
+                        {formatPriceINR(salesAnalytics.averageOrderValueINR)}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                {orders.length === 0 ? (
+                  <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-8 text-center text-[14px] text-[#575046]">
+                    Analytics will appear automatically as soon as order requests arrive.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    {/* Orders by Status */}
+                    <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-6">
+                      <h3 className="font-serif-display text-[20px] font-medium text-[#12100E]">
+                        Orders by Status
+                      </h3>
+                      <div className="mt-4 space-y-3">
+                        {salesAnalytics.statusBreakdown.map((row) => (
+                          <div key={row.label} className="space-y-1">
+                            <div className="flex items-center justify-between text-[13px]">
+                              <span className="capitalize text-[#12100E]">{row.label}</span>
+                              <span className="tabular-nums text-[#575046]">
+                                {row.count} · {formatPriceINR(row.value)}
+                              </span>
+                            </div>
+                            <div className="h-2.5 w-full bg-[#EDE5D4]">
+                              <div
+                                className={`h-full transition-all ${
+                                  row.label === "cancelled" ? "bg-[#9A3A2E]" : "bg-[#1B2A22]"
+                                }`}
+                                style={{ width: `${row.pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Revenue by Division */}
+                    <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-6">
+                      <h3 className="font-serif-display text-[20px] font-medium text-[#12100E]">
+                        Revenue by Division
+                      </h3>
+                      {salesAnalytics.divisionBreakdown.length === 0 ? (
+                        <p className="mt-3 text-[13px] text-[#575046]">No active order items yet.</p>
+                      ) : (
+                        <div className="mt-4 space-y-3">
+                          {salesAnalytics.divisionBreakdown.map((row) => (
+                            <div key={row.label} className="space-y-1">
+                              <div className="flex items-center justify-between gap-2 text-[13px]">
+                                <span className="truncate text-[#12100E]">{row.label}</span>
+                                <span className="shrink-0 tabular-nums text-[#575046]">
+                                  {formatPriceINR(row.value)} ({row.count} units)
+                                </span>
+                              </div>
+                              <div className="h-2.5 w-full bg-[#EDE5D4]">
+                                <div
+                                  className="h-full bg-[#B98A3E] transition-all"
+                                  style={{ width: `${row.pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Top 5 Requested Products */}
+                    <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-6 lg:col-span-2">
+                      <h3 className="font-serif-display text-[20px] font-medium text-[#12100E]">
+                        Top 5 Requested Products
+                      </h3>
+                      {salesAnalytics.topProducts.length === 0 ? (
+                        <p className="mt-3 text-[13px] text-[#575046]">No active order items yet.</p>
+                      ) : (
+                        <div className="mt-3 overflow-x-auto">
+                          <table className="w-full min-w-[480px] text-left text-[13px]">
+                            <thead className="border-b border-[#12100E]/12 text-[12px] uppercase tracking-[0.05em] text-[#575046]">
+                              <tr>
+                                <th className="py-2 pr-3 font-medium">SKU</th>
+                                <th className="py-2 pr-3 font-medium">Product</th>
+                                <th className="py-2 pr-3 text-right font-medium">Units</th>
+                                <th className="py-2 text-right font-medium">Revenue (INR)</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#12100E]/10">
+                              {salesAnalytics.topProducts.map((item) => (
+                                <tr key={item.sku}>
+                                  <td className="py-2.5 pr-3 tabular-nums text-[#575046]">{item.sku}</td>
+                                  <td className="py-2.5 pr-3 font-medium text-[#12100E]">{item.name}</td>
+                                  <td className="py-2.5 pr-3 text-right tabular-nums text-[#12100E]">
+                                    {item.units}
+                                  </td>
+                                  <td className="py-2.5 text-right font-medium tabular-nums text-[#12100E]">
+                                    {formatPriceINR(item.revenueINR)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -815,7 +1047,7 @@ export const AdminPage: React.FC = () => {
                   onClick={() =>
                     downloadCsv(
                       "kyorp-orders.csv",
-                      ["Reference", "Date", "Status", "Customer", "Email", "Phone", "Address", "Subtotal INR", "Shipping INR", "Total INR"],
+                      ["Reference", "Date", "Status", "Customer", "Email", "Phone", "Address", "Subtotal INR", "Shipping INR", "Total INR", "Courier", "Tracking No.", "Tracking URL"],
                       orders.map((o) => [
                         o.referenceId,
                         o.createdAt,
@@ -827,6 +1059,9 @@ export const AdminPage: React.FC = () => {
                         o.subtotalINR,
                         o.shippingINR,
                         o.totalINR,
+                        o.courierName ?? "",
+                        o.trackingNumber ?? "",
+                        o.trackingUrl ?? "",
                       ]),
                     )
                   }
@@ -851,6 +1086,7 @@ export const AdminPage: React.FC = () => {
                         <th className="px-4 py-3 font-medium">Items</th>
                         <th className="px-4 py-3 font-medium">Total (INR)</th>
                         <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#12100E]/10">
@@ -870,6 +1106,11 @@ export const AdminPage: React.FC = () => {
                             <div className="mt-1 max-w-xs text-[12px] text-[#575046]">
                               {order.customer.address}
                             </div>
+                            {(order.courierName || order.trackingNumber) && (
+                              <div className="mt-1 text-[11px] font-medium text-[#1B2A22]">
+                                {[order.courierName, order.trackingNumber].filter(Boolean).join(" · ")}
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3 text-[12px] text-[#12100E]">
                             {order.items.map((item) => (
@@ -902,6 +1143,28 @@ export const AdminPage: React.FC = () => {
                                 </option>
                               ))}
                             </select>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openTrackingModal(order)}
+                                aria-label={`Edit tracking for ${order.referenceId}`}
+                                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[12px] font-medium text-[#12100E] hover:border-[#B98A3E]"
+                              >
+                                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Tracking</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setInvoiceOrder(order)}
+                                aria-label={`Print invoice for ${order.referenceId}`}
+                                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[12px] font-medium text-[#12100E] hover:border-[#B98A3E]"
+                              >
+                                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Print</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1075,6 +1338,117 @@ export const AdminPage: React.FC = () => {
                   )}
                 </div>
               </div>
+
+              {/* Launch Waitlist (In Development Products) */}
+              <div className="space-y-4 border-t border-[#12100E]/12 pt-8 lg:col-span-12">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-serif-display text-[24px] font-medium text-[#12100E]">
+                      Launch Waitlist ({waitlistRequests.length})
+                    </h2>
+                    <p className="text-[12px] text-[#575046]">
+                      Priority notification requests submitted from In Development product pages.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadCsv(
+                        "kyorp-launch-waitlist.csv",
+                        ["Reference", "SKU", "Product", "Email", "Phone", "Status", "Created At"],
+                        waitlistRequests.map((w) => [
+                          w.referenceId,
+                          w.sku,
+                          w.productName,
+                          w.email,
+                          w.phone ?? "",
+                          w.status,
+                          w.createdAt,
+                        ]),
+                      )
+                    }
+                    className="inline-flex h-9 items-center gap-1.5 border border-[#12100E]/20 bg-[#FBF8F2] px-3 text-[12px] font-medium text-[#12100E] hover:border-[#12100E]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export Waitlist CSV</span>
+                  </button>
+                </div>
+
+                {topWaitlistSkus.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {topWaitlistSkus.map((item) => (
+                      <div
+                        key={item.sku}
+                        className="border border-[#12100E]/12 bg-[#EDE5D4] px-3 py-1.5 text-[12px] text-[#12100E]"
+                      >
+                        <span className="font-medium tabular-nums">SKU {item.sku}</span> ·{" "}
+                        {item.productName}{" "}
+                        <span className="font-semibold text-[#8A6220] tabular-nums">
+                          ({item.count})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {waitlistRequests.length === 0 ? (
+                  <div className="border border-[#12100E]/12 bg-[#FBF8F2] p-8 text-[14px] text-[#575046]">
+                    No launch waitlist signups yet.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border border-[#12100E]/12 bg-[#FBF8F2]">
+                    <table className="w-full min-w-[680px] text-left text-[13px]">
+                      <thead className="border-b border-[#12100E]/12 bg-[#EDE5D4] text-[12px] uppercase tracking-[0.05em] text-[#575046]">
+                        <tr>
+                          <th className="px-4 py-3 font-medium">Reference</th>
+                          <th className="px-4 py-3 font-medium">Product</th>
+                          <th className="px-4 py-3 font-medium">Contact</th>
+                          <th className="px-4 py-3 font-medium">Date</th>
+                          <th className="px-4 py-3 font-medium">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#12100E]/10">
+                        {waitlistRequests.map((w) => (
+                          <tr key={w.referenceId}>
+                            <td className="px-4 py-3 text-[12px] tabular-nums text-[#575046]">
+                              {w.referenceId}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-medium text-[#12100E]">{w.productName}</div>
+                              <div className="text-[11px] tabular-nums text-[#8A6220]">SKU {w.sku}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="text-[#12100E]">{w.email}</div>
+                              {w.phone && (
+                                <div className="text-[12px] text-[#575046] tabular-nums">{w.phone}</div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-[12px] tabular-nums text-[#575046]">
+                              {new Date(w.createdAt).toLocaleDateString("en-IN")}
+                            </td>
+                            <td className="px-4 py-3">
+                              <select
+                                aria-label={`Waitlist status for ${w.referenceId}`}
+                                value={w.status}
+                                onChange={(e) =>
+                                  void handleWaitlistStatus(
+                                    w.referenceId,
+                                    e.target.value as "new" | "notified",
+                                  )
+                                }
+                                className="h-9 border border-[#12100E]/20 bg-[#F6F1E7] px-2.5 text-[13px] capitalize focus:border-[#B98A3E] focus:outline-none"
+                              >
+                                <option value="new">new</option>
+                                <option value="notified">notified</option>
+                              </select>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -1111,6 +1485,19 @@ export const AdminPage: React.FC = () => {
                         {d.num} · {d.name}
                       </option>
                     ))}
+                  </select>
+                  <select
+                    aria-label="Filter by photo status"
+                    value={catalogPhotoFilter}
+                    onChange={(e) => {
+                      setCatalogPhotoFilter(e.target.value as "all" | "missing" | "custom");
+                      setCatalogPage(0);
+                    }}
+                    className="h-10 border border-[#12100E]/20 bg-[#FBF8F2] px-3 text-[14px] focus:border-[#B98A3E] focus:outline-none"
+                  >
+                    <option value="all">All Photos</option>
+                    <option value="missing">Missing Photos</option>
+                    <option value="custom">Custom Uploaded</option>
                   </select>
                   <span className="text-[13px] text-[#575046] tabular-nums">
                     Showing {rangeStart}–{rangeEnd} of {catalogTotal} · Stored in Firebase Firestore
@@ -1642,6 +2029,258 @@ export const AdminPage: React.FC = () => {
           )}
         </div>
       </section>
+
+      {/* Printable Order Invoice / Packing Slip Modal */}
+      {invoiceOrder && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="invoice-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setInvoiceOrder(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0B0A]/65 p-4 print:static print:inset-auto print:block print:bg-white print:p-0"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#12100E]/20 bg-white p-6 text-[#12100E] shadow-2xl sm:p-8 print:max-h-none print:max-w-none print:border-0 print:p-6 print:shadow-none">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#12100E]/20 pb-5">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8A6220]">
+                  KYORP India Private Limited
+                </p>
+                <h2
+                  id="invoice-modal-title"
+                  className="mt-1 font-serif-display text-[28px] font-medium leading-none text-[#12100E]"
+                >
+                  Order Packing Slip
+                </h2>
+                <p className="mt-1.5 text-[12px] text-[#575046] tabular-nums">
+                  Ref: <strong className="text-[#12100E]">{invoiceOrder.referenceId}</strong> ·{" "}
+                  {new Date(invoiceOrder.createdAt).toLocaleString("en-IN")}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex h-9 items-center gap-1.5 bg-[#12100E] px-4 text-[12px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22]"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Print / Save PDF</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close packing slip"
+                  onClick={() => setInvoiceOrder(null)}
+                  className="flex h-9 w-9 items-center justify-center border border-[#12100E]/20 text-[#575046] hover:text-[#12100E]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#575046]">
+                  Deliver To
+                </p>
+                <p className="mt-1 font-medium text-[#12100E]">{invoiceOrder.customer.name}</p>
+                <p className="text-[#575046]">{invoiceOrder.customer.phone}</p>
+                <p className="text-[#575046]">{invoiceOrder.customer.email}</p>
+                <p className="mt-1 text-[#12100E]">{invoiceOrder.customer.address}</p>
+              </div>
+              <div className="sm:text-right">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#575046]">
+                  Order Status
+                </p>
+                <p className="mt-1 font-semibold capitalize text-[#1B2A22]">
+                  {invoiceOrder.status ?? "pending"}
+                </p>
+                {(invoiceOrder.courierName || invoiceOrder.trackingNumber) && (
+                  <p className="mt-2 text-[12px] text-[#12100E]">
+                    <strong>Courier:</strong>{" "}
+                    {[invoiceOrder.courierName, invoiceOrder.trackingNumber]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
+                {invoiceOrder.customer.notes && (
+                  <p className="mt-2 text-[12px] text-[#575046]">
+                    Note: {invoiceOrder.customer.notes}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <table className="mt-6 w-full border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="border-y border-[#12100E]/20 text-[11px] uppercase tracking-[0.06em] text-[#575046]">
+                  <th className="py-2.5 pr-3 font-medium">SKU</th>
+                  <th className="py-2.5 pr-3 font-medium">Product</th>
+                  <th className="py-2.5 pr-3 text-right font-medium">Qty</th>
+                  <th className="py-2.5 pr-3 text-right font-medium">Unit (INR)</th>
+                  <th className="py-2.5 text-right font-medium">Amount (INR)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#12100E]/12">
+                {invoiceOrder.items.map((item) => (
+                  <tr key={item.sku}>
+                    <td className="py-2.5 pr-3 tabular-nums text-[#575046]">{item.sku}</td>
+                    <td className="py-2.5 pr-3 font-medium text-[#12100E]">{item.name}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{item.quantity}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">
+                      {formatPriceINR(item.unitPriceINR)}
+                    </td>
+                    <td className="py-2.5 text-right font-medium tabular-nums">
+                      {formatPriceINR(item.lineTotalINR)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-5 flex justify-end border-t border-[#12100E]/20 pt-4">
+              <dl className="w-full max-w-xs space-y-1.5 text-[13px]">
+                <div className="flex justify-between text-[#575046]">
+                  <dt>Subtotal</dt>
+                  <dd className="tabular-nums text-[#12100E]">
+                    {formatPriceINR(invoiceOrder.subtotalINR)}
+                  </dd>
+                </div>
+                <div className="flex justify-between text-[#575046]">
+                  <dt>Standard Delivery</dt>
+                  <dd className="tabular-nums text-[#12100E]">
+                    {invoiceOrder.shippingINR === 0
+                      ? "Complimentary"
+                      : formatPriceINR(invoiceOrder.shippingINR)}
+                  </dd>
+                </div>
+                <div className="flex justify-between border-t border-[#12100E]/20 pt-2 text-[15px] font-semibold text-[#12100E]">
+                  <dt>Total (INR)</dt>
+                  <dd className="tabular-nums">{formatPriceINR(invoiceOrder.totalINR)}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <p className="mt-6 border-t border-[#12100E]/12 pt-3 text-center text-[11px] text-[#575046]">
+              KYORP — Key to Original Purity · Payment &amp; dispatch confirmed separately by concierge.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Courier & Tracking Edit Modal */}
+      {trackingOrder && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tracking-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingTracking) setTrackingOrder(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C0B0A]/65 p-4 print:hidden"
+        >
+          <form
+            onSubmit={handleSaveTracking}
+            noValidate
+            className="w-full max-w-md space-y-4 border border-[#12100E]/20 bg-[#FBF8F2] p-6 text-[#12100E] shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-[#12100E]/12 pb-3">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A6220] tabular-nums">
+                  {trackingOrder.referenceId}
+                </p>
+                <h2
+                  id="tracking-modal-title"
+                  className="mt-0.5 font-serif-display text-[24px] font-medium text-[#12100E]"
+                >
+                  Courier &amp; Tracking
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close tracking modal"
+                disabled={savingTracking}
+                onClick={() => setTrackingOrder(null)}
+                className="flex h-8 w-8 items-center justify-center border border-[#12100E]/20 text-[#575046] hover:text-[#12100E]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div>
+              <label htmlFor="modal-courier-name" className="block text-[13px] font-medium text-[#12100E]">
+                Courier Name
+              </label>
+              <input
+                id="modal-courier-name"
+                type="text"
+                maxLength={80}
+                value={trackingCourier}
+                onChange={(e) => setTrackingCourier(e.target.value)}
+                placeholder="e.g. Blue Dart, Delhivery, DTDC"
+                className="mt-1 h-10 w-full border border-[#12100E]/20 bg-white px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="modal-tracking-number" className="block text-[13px] font-medium text-[#12100E]">
+                AWB / Tracking Number
+              </label>
+              <input
+                id="modal-tracking-number"
+                type="text"
+                maxLength={80}
+                value={trackingNumber}
+                onChange={(e) => setTrackingNumber(e.target.value)}
+                placeholder="e.g. 74582910432"
+                className="mt-1 h-10 w-full border border-[#12100E]/20 bg-white px-3 text-[13px] tabular-nums focus:border-[#B98A3E] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="modal-tracking-url" className="block text-[13px] font-medium text-[#12100E]">
+                Tracking Link (optional https:// URL)
+              </label>
+              <input
+                id="modal-tracking-url"
+                type="url"
+                maxLength={300}
+                value={trackingUrl}
+                onChange={(e) => {
+                  setTrackingUrl(e.target.value);
+                  if (trackingError) setTrackingError(null);
+                }}
+                placeholder="https://..."
+                className="mt-1 h-10 w-full border border-[#12100E]/20 bg-white px-3 text-[13px] focus:border-[#B98A3E] focus:outline-none"
+              />
+            </div>
+
+            {trackingError && (
+              <p role="alert" className="border border-[#9A3A2E]/30 bg-[#9A3A2E]/8 p-2.5 text-[12px] text-[#9A3A2E]">
+                {trackingError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={savingTracking}
+                onClick={() => setTrackingOrder(null)}
+                className="h-10 border border-[#12100E]/20 px-4 text-[13px] font-medium text-[#12100E] hover:border-[#12100E]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingTracking}
+                className="h-10 bg-[#12100E] px-5 text-[13px] font-medium text-[#F6F1E7] hover:bg-[#1B2A22] disabled:opacity-60"
+              >
+                {savingTracking ? "Saving..." : "Save Tracking"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

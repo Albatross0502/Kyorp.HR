@@ -11,9 +11,9 @@ export const AnnouncementBar: React.FC = () => {
     <div
       role="region"
       aria-label="Storefront announcement"
-      className="relative flex h-9 items-center justify-center bg-[#121D17] px-10 text-center text-[12px] tracking-[0.04em] text-[#F6F1E7]"
+      className="relative flex min-h-9 items-center justify-center bg-[#121D17] px-10 py-1.5 text-center text-[12px] leading-snug tracking-[0.04em] text-[#F6F1E7]"
     >
-      <p className="truncate">{t("announcement")}</p>
+      <p>{t("announcement")}</p>
       <button
         type="button"
         onClick={dismissAnnouncement}

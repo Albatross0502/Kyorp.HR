@@ -192,6 +192,10 @@ export const Header: React.FC = () => {
                 </span>
               )}
             </a>
+
+            <div className="ml-1 shrink-0 sm:ml-2">
+              <PWAInstallButton variant="header" />
+            </div>
           </div>
         </div>
 
@@ -291,6 +295,7 @@ export const Header: React.FC = () => {
                 { href: "#contact", label: t("nav_contact") },
                 { href: "#wishlist", label: `${t("nav_wishlist")} (${wishCount})` },
                 { href: "#cart", label: `${t("nav_cart")} (${cartCount})` },
+                { href: "#track", label: "Track Order" },
               ].map((link) => (
                 <a
                   key={link.href}

@@ -11,8 +11,10 @@ import {
   generateKyorpRef,
   isValidAppsScriptUrl,
   normalizeProductImageUrl,
+  normalizeTrackingUrl,
 } from "./firebaseLogic";
-import type { Product } from "../types";
+import { computeSalesAnalytics } from "../utils/salesAnalytics";
+import type { OrderRequestPayload, Product } from "../types";
 
 const SAMPLE_PRODUCTS: Product[] = [
   {
@@ -68,6 +70,8 @@ test("generateKyorpRef matches blueprint regex for all prefixes", () => {
   assert.match(generateKyorpRef("INST", fixedDate), BLUEPRINT_PATTERNS.enquiryRef);
   assert.match(generateKyorpRef("MSG", fixedDate), BLUEPRINT_PATTERNS.enquiryRef);
   assert.match(generateKyorpRef("SUB", fixedDate), BLUEPRINT_PATTERNS.subRef);
+  assert.match(generateKyorpRef("WAIT", fixedDate), BLUEPRINT_PATTERNS.waitlistRef);
+  assert.equal(generateKyorpRef("WAIT", fixedDate).length, 23);
   assert.match(generateEventId("order", fixedDate), BLUEPRINT_PATTERNS.safeId);
 });
 
@@ -164,4 +168,74 @@ test("normalizeProductImageUrl accepts https/bundled paths, converts Drive links
   assert.throws(() => normalizeProductImageUrl("data:image/png;base64,AAAA"));
   assert.throws(() => normalizeProductImageUrl("javascript:alert(1)"));
   assert.throws(() => normalizeProductImageUrl("   "));
+});
+
+test("normalizeTrackingUrl allows blank or https URLs and rejects insecure schemes", () => {
+  assert.equal(normalizeTrackingUrl(""), "");
+  assert.equal(normalizeTrackingUrl("   "), "");
+  assert.equal(
+    normalizeTrackingUrl("https://track.bluedart.com/track/12345"),
+    "https://track.bluedart.com/track/12345",
+  );
+  assert.throws(() => normalizeTrackingUrl("http://track.bluedart.com/123"));
+  assert.throws(() => normalizeTrackingUrl("not-a-url"));
+});
+
+test("computeSalesAnalytics excludes cancelled orders from revenue and ranks divisions/products", () => {
+  const sampleOrders: OrderRequestPayload[] = [
+    {
+      referenceId: "KY-ORD-20261225-AAAAAA",
+      createdAt: "2026-12-25T10:00:00Z",
+      status: "confirmed",
+      submissionMode: "server_saved",
+      currencyPreference: "INR",
+      billingCurrency: "INR",
+      customer: { name: "A", email: "a@example.com", phone: "9876543210", address: "Jaipur 302001" },
+      items: [
+        { productId: "p1", sku: "001", name: "Elixir", quantity: 2, unitPriceINR: 1000, lineTotalINR: 2000 },
+      ],
+      subtotalINR: 2000,
+      shippingINR: 0,
+      totalINR: 2000,
+    },
+    {
+      referenceId: "KY-ORD-20261225-BBBBBB",
+      createdAt: "2026-12-25T11:00:00Z",
+      status: "cancelled",
+      submissionMode: "server_saved",
+      currencyPreference: "INR",
+      billingCurrency: "INR",
+      customer: { name: "B", email: "b@example.com", phone: "9876543210", address: "Delhi 110001" },
+      items: [
+        { productId: "p2", sku: "002", name: "Cream", quantity: 5, unitPriceINR: 500, lineTotalINR: 2500 },
+      ],
+      subtotalINR: 2500,
+      shippingINR: 0,
+      totalINR: 2500,
+    },
+    {
+      referenceId: "KY-ORD-20261225-CCCCCC",
+      createdAt: "2026-12-25T12:00:00Z",
+      status: "pending",
+      submissionMode: "server_saved",
+      currencyPreference: "INR",
+      billingCurrency: "INR",
+      customer: { name: "C", email: "c@example.com", phone: "9876543210", address: "Mumbai 400001" },
+      items: [
+        { productId: "p3", sku: "101", name: "Mist", quantity: 1, unitPriceINR: 1000, lineTotalINR: 1000 },
+      ],
+      subtotalINR: 1000,
+      shippingINR: 150,
+      totalINR: 1150,
+    },
+  ];
+  const analytics = computeSalesAnalytics(sampleOrders, (sku) =>
+    sku.startsWith("0") ? "Skin Science" : "Body Science",
+  );
+  assert.equal(analytics.activeOrderCount, 2);
+  assert.equal(analytics.totalRevenueINR, 3150);
+  assert.equal(analytics.averageOrderValueINR, 1575);
+  assert.equal(analytics.divisionBreakdown[0]?.label, "Skin Science");
+  assert.equal(analytics.topProducts[0]?.sku, "001");
+  assert.equal(analytics.statusBreakdown.find((s) => s.label === "cancelled")?.count, 1);
 });
