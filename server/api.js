@@ -87,6 +87,13 @@ export function createApiRouter(options = {}) {
     allowInsecureHttp: options.allowInsecureHttp === true,
   });
 
+  const allowedOrigins = new Set(
+    String(env.ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((s) => s.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+  );
+
   // Strict JSON body limit and headers for API endpoints (capture rawBody for webhook HMAC check)
   router.use(
     express.json({
@@ -98,10 +105,21 @@ export function createApiRouter(options = {}) {
       },
     }),
   );
-  router.use((_req, res, next) => {
+  router.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store");
-    next();
+
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin.replace(/\/+$/, "") : "";
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      if (req.method === "OPTIONS") {
+        return res.status(204).end();
+      }
+    }
+    return next();
   });
 
   // Health check

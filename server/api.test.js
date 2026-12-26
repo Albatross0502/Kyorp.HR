@@ -1097,3 +1097,42 @@ test("Step 4: WhatsApp Business Cloud API templates, auth guards, outbound alert
     await new Promise((resolve) => fullSrv.close(() => { fullCtx.db.close(); resolve(); }));
   }
 });
+
+test("ALLOWED_ORIGINS enables exact-match CORS and preflight while rejecting unlisted origins", async () => {
+  const app = express();
+  const ctx = createApiRouter({
+    dbPath: ":memory:",
+    env: { ALLOWED_ORIGINS: "https://kyorp-store.netlify.app, https://www.kyorp.com/" },
+  });
+  app.use("/api", ctx.router);
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const preflightOk = await fetch(`${baseUrl}/api/auth/status`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://kyorp-store.netlify.app",
+        "Access-Control-Request-Method": "GET",
+      },
+    });
+    assert.equal(preflightOk.status, 204);
+    assert.equal(preflightOk.headers.get("access-control-allow-origin"), "https://kyorp-store.netlify.app");
+    assert.equal(preflightOk.headers.get("vary"), "Origin");
+
+    const getOk = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: "https://www.kyorp.com" },
+    });
+    assert.equal(getOk.status, 200);
+    assert.equal(getOk.headers.get("access-control-allow-origin"), "https://www.kyorp.com");
+
+    const getDenied = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: "https://evil.example.com" },
+    });
+    assert.equal(getDenied.status, 200);
+    assert.equal(getDenied.headers.get("access-control-allow-origin"), null);
+  } finally {
+    await new Promise((resolve) => server.close(() => { ctx.db.close(); resolve(); }));
+  }
+});
