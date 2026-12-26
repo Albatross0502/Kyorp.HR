@@ -3,11 +3,36 @@ import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+const PWA_ICON_FILES = [
+  "pwa-192x192.png",
+  "pwa-512x512.png",
+  "pwa-maskable-512x512.png",
+  "apple-touch-icon.png",
+] as const;
 
 function copyStaticMediaForBuild(): Plugin {
   return {
     name: "kyorp-copy-static-media",
-    apply: "build",
+    configureServer(server) {
+      const pwaDir = path.resolve(process.cwd(), "pwa-assets");
+      server.middlewares.use((req, res, next) => {
+        const cleanUrl = (req.url ?? "").split("?")[0].replace(/^\/+/, "");
+        if ((PWA_ICON_FILES as readonly string[]).includes(cleanUrl)) {
+          const iconPath = path.join(pwaDir, cleanUrl);
+          if (fs.existsSync(iconPath)) {
+            res.setHeader("Content-Type", "image/png");
+            fs.createReadStream(iconPath).pipe(res);
+            return;
+          }
+        }
+        next();
+      });
+    },
+    buildStart() {
+      // Nothing needed during buildStart; files copied in closeBundle
+    },
     closeBundle() {
       const rootDir = process.cwd();
       const distDir = path.resolve(rootDir, "dist");
@@ -21,8 +46,11 @@ function copyStaticMediaForBuild(): Plugin {
         fs.copyFileSync(srcPath, destPath);
       };
 
-      // Copy brand logo and hero video (both encoded-space and no-space filenames)
+      // Copy brand logo, PWA icons, and hero video (both encoded-space and no-space filenames)
       copyIfExists("logo.jpeg", "logo.jpeg");
+      for (const iconFile of PWA_ICON_FILES) {
+        copyIfExists(path.join("pwa-assets", iconFile), iconFile);
+      }
       copyIfExists("video .mp4", "video .mp4");
       copyIfExists("video .mp4", "video.mp4");
 
@@ -46,12 +74,93 @@ function copyStaticMediaForBuild(): Plugin {
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), tailwindcss(), copyStaticMediaForBuild()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    copyStaticMediaForBuild(),
+    VitePWA({
+      registerType: "autoUpdate",
+      includeAssets: ["apple-touch-icon.png", "pwa-192x192.png", "pwa-512x512.png", "logo.jpeg"],
+      manifest: {
+        id: "/",
+        name: "KYORP — Key to Original Purity",
+        short_name: "KYORP",
+        description:
+          "Premium Indian science-backed health, wellness, beauty, and personal care ecosystem.",
+        theme_color: "#121D17",
+        background_color: "#000000",
+        display: "standalone",
+        start_url: "/",
+        scope: "/",
+        icons: [
+          {
+            src: "/pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-maskable-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      workbox: {
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        globPatterns: ["**/*.{js,css,html,woff,woff2}"],
+        globIgnores: ["image/**", "*.mp4", "video*.mp4"],
+        navigateFallback: "/index.html",
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "gstatic-fonts-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+        ],
+      },
+      devOptions: {
+        enabled: true,
+        type: "module",
+      },
+    }),
+  ],
   publicDir: false,
   server: {
     host: "0.0.0.0",
     port: 3000,
     allowedHosts: true,
+    hmr: false,
   },
   build: {
     outDir: "dist",

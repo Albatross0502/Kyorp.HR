@@ -6,6 +6,7 @@ import { SearchOverlay } from "./components/SearchOverlay";
 import { PreferencesModal } from "./components/PreferencesModal";
 import { ReceiptModal } from "./components/ReceiptModal";
 import { Toast } from "./components/Toast";
+import { OfflineIndicator } from "./components/OfflineIndicator";
 import { Footer } from "./components/Footer";
 import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
@@ -62,6 +63,7 @@ export const App: React.FC = () => {
       <PreferencesModal />
       <ReceiptModal />
       <Toast />
+      <OfflineIndicator />
     </div>
   );
 };

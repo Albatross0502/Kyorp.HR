@@ -6,6 +6,7 @@ import { ApiError } from "../services/apiClient";
 import { enquiryService } from "../services/enquiryService";
 import { validateNewsletterEmail } from "../utils/validators";
 import { BrandLogo } from "./ProductMedia";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 export const Footer: React.FC = () => {
   const { navigate, openPref, t } = useApp();
@@ -146,6 +147,9 @@ export const Footer: React.FC = () => {
                 >
                   Language &amp; Currency
                 </button>
+              </li>
+              <li>
+                <PWAInstallButton variant="footer" />
               </li>
             </ul>
           </div>

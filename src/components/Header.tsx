@@ -3,6 +3,7 @@ import { ChevronDown, Globe, Heart, Menu, Search, ShoppingBag, X } from "lucide-
 import { useApp } from "../context/AppContext";
 import { catalogService } from "../services/catalogService";
 import { BrandLogo } from "./ProductMedia";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 export const Header: React.FC = () => {
   const {
@@ -317,6 +318,7 @@ export const Header: React.FC = () => {
                 <Globe className="h-4 w-4" aria-hidden="true" />
                 <span>Language &amp; Currency</span>
               </button>
+              <PWAInstallButton variant="menu" />
             </div>
 
             <div className="mt-8 text-[13px] text-[#575046]">
